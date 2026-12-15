@@ -45,6 +45,9 @@
         <span aria-hidden="true">·</span>
         <a href="/cadastro">Criar uma conta</a>
       </p>
+      <p class="staff-access">
+        <a id="staff-login-link" href="#" target="_blank" rel="noopener" hidden>🧰 Sou staff — abrir Painel Admin</a>
+      </p>
     </div>
   </section>
 
@@ -83,7 +86,10 @@
       </aside>
 
       <div class="panel-content">
-        <div id="guest-banner" class="eval-banner" hidden style="margin-bottom:18px">ℹ️ O login do painel ainda não está ativo — você está no modo visitante, vendo só o dashboard público. Quando o login entrar no ar, sua conta aparece aqui e, se for staff, as áreas de administração também. O painel de admin da staff (Blazor) roda em separado, no PC do servidor.</div>
+        <div id="guest-banner" class="eval-banner" hidden style="margin-bottom:18px">
+          <p style="margin:0 0 10px">ℹ️ O login do painel ainda não está ativo — você está no modo visitante, vendo só o dashboard público. Quando o login entrar no ar, sua conta aparece aqui e, se for staff, as áreas de administração também.</p>
+          <a id="guest-admin-link" class="btn ghost-btn" href="#" target="_blank" rel="noopener" hidden>🧰 Sou staff — abrir Painel Admin</a>
+        </div>
         <!-- Dashboard -->
         <div class="tab" data-tab="dashboard">
           <h2>Dashboard</h2>

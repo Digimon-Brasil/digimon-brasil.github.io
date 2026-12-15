@@ -246,6 +246,13 @@
   function initAdminScreens() {
     const degrade = (id, msg) => { const el = $(id); if (el) el.textContent = msg; };
 
+    // Acesso rápido ao Painel Admin (Blazor) para a staff — na tela de login e no
+    // banner de visitante. Abre ADMIN_PANEL_URL (só funciona no PC do servidor).
+    const adminUrl = cfg.ADMIN_PANEL_URL;
+    ["staff-login-link", "guest-admin-link"].forEach((id) => {
+      const el = $(id); if (el && adminUrl) { el.href = adminUrl; el.hidden = false; }
+    });
+
     // Loja: mostrar/esconder o formulário de adicionar/editar
     const lojaForm = $("loja-form"), lojaAdd = $("loja-add"), lojaCancel = $("loja-cancel");
     function openLojaForm(item) {

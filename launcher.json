@@ -1,6 +1,9 @@
 {
   "maintenance": false,
   "min_version": "0.1.0",
+  "servers": [
+    { "name": "S1 - Brazukas", "host": "127.0.0.1" }
+  ],
   "site_url": "https://digimon-brasil.github.io",
   "news_url": "https://digimon-brasil.github.io/#novidades",
   "discord_url": "https://discord.gg/WRRxxFGM3K"

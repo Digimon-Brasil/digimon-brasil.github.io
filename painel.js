@@ -281,6 +281,33 @@
     const charsSearch = $("chars-search");
     if (charsSearch) charsSearch.addEventListener("input", () =>
       degrade("chars-state", "A busca fica ativa quando os personagens forem carregados do servidor."));
+
+    // Minha conta: trocar senha (mesma regra do cadastro: 6-16 ASCII visíveis)
+    const pwForm = $("password-form");
+    if (pwForm) pwForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const m = $("password-msg");
+      const cur = pwForm.elements.current.value;
+      const next = pwForm.elements.next.value;
+      const confirm = pwForm.elements.confirm.value;
+      const rule = /^[\x21-\x7E]{6,16}$/;
+      if (!rule.test(next)) { m.textContent = "A nova senha deve ter 6 a 16 caracteres, sem espaço nem acento."; m.className = "msg err"; return; }
+      if (next !== confirm) { m.textContent = "A confirmação não bate com a nova senha."; m.className = "msg err"; return; }
+      if (next === cur) { m.textContent = "A nova senha deve ser diferente da atual."; m.className = "msg err"; return; }
+      m.textContent = "Salvando…"; m.className = "msg ok";
+      try {
+        // TODO(contrato): endpoint de troca de senha (auditoria define a rota e o gating).
+        const r = await fetch(api + "/api/account/password", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+          body: JSON.stringify({ current: cur, next: next })
+        });
+        if (r.status === 404 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível — aguardando o endpoint de conta (auditoria)."; m.className = "msg err"; }
+        else if (r.status === 401 || r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
+        else if (r.ok) { m.textContent = "Senha alterada com sucesso."; m.className = "msg ok"; pwForm.reset(); }
+        else { m.textContent = "Não foi possível alterar a senha."; m.className = "msg err"; }
+      } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+    });
   }
   initAdminScreens();
 

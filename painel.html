@@ -110,10 +110,22 @@
             <div><span>Nível de acesso</span><strong id="conta-role">—</strong></div>
             <div><span>Criada em</span><strong id="conta-created">—</strong></div>
           </div>
-          <div class="soon-box">
-            <h3>Trocar senha</h3>
-            <p>Disponível quando o endpoint de conta estiver no ar (ver plano do painel).</p>
-          </div>
+          <form id="password-form" class="card-form" style="margin-top:20px">
+            <h3 style="margin:0 0 4px">Trocar senha</h3>
+            <p class="section-sub" style="margin:0 0 6px">Use a mesma senha pra entrar no jogo e no painel.</p>
+            <label>Senha atual
+              <input name="current" type="password" autocomplete="current-password" required>
+            </label>
+            <label>Nova senha
+              <input name="next" type="password" autocomplete="new-password" minlength="6" maxlength="16" required>
+              <small class="field-hint">6 a 16 caracteres, sem espaço nem acento.</small>
+            </label>
+            <label>Confirmar nova senha
+              <input name="confirm" type="password" autocomplete="new-password" minlength="6" maxlength="16" required>
+            </label>
+            <button type="submit" class="btn form-btn">Salvar nova senha</button>
+            <p class="msg" id="password-msg" role="status"></p>
+          </form>
         </div>
 
         <!-- Personagens (jogador) -->

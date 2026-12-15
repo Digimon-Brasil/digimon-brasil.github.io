@@ -209,6 +209,7 @@ label.check input { width: auto; }
 .char-card h3 { margin: 0 0 4px; font-size: 1.1rem; color: var(--text); }
 .char-card .char-meta { color: var(--muted); font-size: .88rem; }
 .char-card.is-empty { grid-column: 1 / -1; color: var(--muted); font-style: italic; text-align: center; padding: 26px 16px; }
+.field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .82rem; }
 
 @media (max-width: 760px) {
   .panel-layout { grid-template-columns: 1fr; }

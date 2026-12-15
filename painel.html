@@ -65,6 +65,7 @@
 
         <div class="pnav-group admin-only" hidden>Administração</div>
         <button class="pnav-item admin-only" data-tab="contas" hidden>🗂️ Contas</button>
+        <button class="pnav-item admin-only" data-tab="chars-admin" hidden>🧑‍🚀 Personagens</button>
         <button class="pnav-item admin-only" data-tab="loja" hidden>🛒 Loja</button>
 
         <div class="pnav-group admin-only" hidden>Website</div>
@@ -115,13 +116,45 @@
           </div>
         </div>
 
-        <!-- Personagens -->
+        <!-- Personagens (jogador) -->
         <div class="tab" data-tab="personagens" hidden>
           <h2>Meus personagens</h2>
           <p class="section-sub">Seus tamers e Digimon parceiros.</p>
-          <div id="chars-list" class="soon-box">
-            <p>A lista de personagens aparece aqui quando o endpoint estiver no ar (ver plano do painel).</p>
+          <div id="chars-grid" class="char-grid">
+            <div class="char-card is-empty">
+              <p>Seus personagens aparecem aqui quando o login do painel entrar no ar.</p>
+            </div>
           </div>
+        </div>
+
+        <!-- Controle de Personagens (admin) -->
+        <div class="tab" data-tab="chars-admin" hidden>
+          <h2>Controle de personagens <span class="pill">admin</span></h2>
+          <p class="section-sub">Buscar e ver personagens de qualquer conta.</p>
+
+          <div class="admin-toolbar">
+            <input id="chars-search" class="toolbar-input" type="search" placeholder="Buscar por personagem ou conta…" autocomplete="off">
+            <button id="chars-reload" class="btn ghost-btn" type="button">Atualizar</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Personagem</th>
+                  <th>Conta</th>
+                  <th>Nível</th>
+                  <th>Servidor</th>
+                  <th>Últ. jogada</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="chars-tbody">
+                <tr class="table-state"><td colspan="6" id="chars-state">Conecte ao servidor para carregar os personagens. As ações ficam ativas quando os endpoints de admin forem liberados pela auditoria.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note small">Ações previstas: ver detalhes (Digimon, inventário), teleportar/corrigir mapa, renomear, e mover entre contas. Toda escrita passa pelo gating de segurança da auditoria.</p>
         </div>
 
         <!-- Contas (admin) -->

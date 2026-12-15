@@ -203,6 +203,13 @@ label.check input { width: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
+/* Cards de personagem (visão do jogador) */
+.char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.char-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.char-card h3 { margin: 0 0 4px; font-size: 1.1rem; color: var(--text); }
+.char-card .char-meta { color: var(--muted); font-size: .88rem; }
+.char-card.is-empty { grid-column: 1 / -1; color: var(--muted); font-style: italic; text-align: center; padding: 26px 16px; }
+
 @media (max-width: 760px) {
   .panel-layout { grid-template-columns: 1fr; }
   .panel-nav { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }

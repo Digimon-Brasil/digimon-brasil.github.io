@@ -275,6 +275,12 @@
     const lojaSearch = $("loja-search");
     if (lojaSearch) lojaSearch.addEventListener("input", () =>
       degrade("loja-state", "A busca fica ativa quando os itens forem carregados do servidor."));
+    const charsReload = $("chars-reload");
+    if (charsReload) charsReload.addEventListener("click", () =>
+      degrade("chars-state", "Sem conexão com os endpoints de admin ainda — a auditoria está definindo o acesso seguro."));
+    const charsSearch = $("chars-search");
+    if (charsSearch) charsSearch.addEventListener("input", () =>
+      degrade("chars-state", "A busca fica ativa quando os personagens forem carregados do servidor."));
   }
   initAdminScreens();
 

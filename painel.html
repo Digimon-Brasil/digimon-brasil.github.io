@@ -366,10 +366,29 @@
         <div class="tab" data-tab="gateways" hidden>
           <h2>Gateways de pagamento <span class="pill">admin</span></h2>
           <div class="eval-banner">⚠️ Em avaliação — monetização ainda não foi definida. Esta área só entra em funcionamento se a staff decidir ativar doações/premium, e passa por revisão de segurança antes.</div>
-          <p class="section-sub">Meios de pagamento de doações/premium (Pix, Mercado Pago, PayPal…).</p>
-          <div class="soon-box">
-            <p>Cadastro e ativação de gateways quando o módulo financeiro estiver no ar (ver plano). <strong>As chaves/segredos de gateway ficam só no servidor, nunca no site.</strong> O painel só liga/desliga e mostra status.</p>
+          <p class="section-sub">Meios de pagamento de doações/premium. O painel só liga/desliga e mostra status.</p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gateway</th>
+                  <th>Chaves</th>
+                  <th>Status</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="gateways-tbody">
+                <tr><td>Pix</td><td class="muted-cell">no servidor</td><td><span class="badge off">Desativado</span></td><td class="col-actions"><button class="mini-btn" type="button" data-gw>Ativar</button></td></tr>
+                <tr><td>Mercado Pago</td><td class="muted-cell">no servidor</td><td><span class="badge off">Desativado</span></td><td class="col-actions"><button class="mini-btn" type="button" data-gw>Ativar</button></td></tr>
+                <tr><td>PayPal</td><td class="muted-cell">no servidor</td><td><span class="badge off">Desativado</span></td><td class="col-actions"><button class="mini-btn" type="button" data-gw>Ativar</button></td></tr>
+                <tr><td>PagSeguro</td><td class="muted-cell">no servidor</td><td><span class="badge off">Desativado</span></td><td class="col-actions"><button class="mini-btn" type="button" data-gw>Ativar</button></td></tr>
+                <tr><td>Stripe</td><td class="muted-cell">no servidor</td><td><span class="badge off">Desativado</span></td><td class="col-actions"><button class="mini-btn" type="button" data-gw>Ativar</button></td></tr>
+              </tbody>
+            </table>
           </div>
+          <p class="msg" id="gateways-msg" role="status"></p>
+          <p class="note small">🔒 As chaves/segredos de cada gateway ficam <strong>só no servidor</strong>, nunca no site. Aqui a staff só ativa/desativa e acompanha o status.</p>
         </div>
 
         <!-- Financeiro: Pedidos (admin) -->
@@ -377,9 +396,37 @@
           <h2>Pedidos <span class="pill">admin</span></h2>
           <div class="eval-banner">⚠️ Em avaliação — depende da decisão sobre monetização.</div>
           <p class="section-sub">Compras/doações: status (pago, pendente, estornado) e entrega do item/premium.</p>
-          <div class="soon-box">
-            <p>Lista e detalhe de pedidos quando o endpoint <code>/api/admin/orders</code> existir (ver plano). Ligado à loja (<code>Asset.CashShop</code>) e ao crédito de premium/silk na conta.</p>
+
+          <div class="admin-toolbar">
+            <input id="pedidos-search" class="toolbar-input" type="search" placeholder="Buscar por jogador, item ou nº do pedido…" autocomplete="off">
+            <select class="toolbar-input toolbar-select" aria-label="Status" disabled>
+              <option>Todos os status</option>
+              <option>Pago</option>
+              <option>Pendente</option>
+              <option>Estornado</option>
+            </select>
           </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pedido</th>
+                  <th>Jogador</th>
+                  <th>Item</th>
+                  <th>Valor</th>
+                  <th>Gateway</th>
+                  <th>Status</th>
+                  <th>Data</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="table-state"><td colspan="8">Em avaliação — a lista de pedidos aparece aqui se/quando a monetização for ativada e o endpoint financeiro existir.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note small">Ligado à loja (<code>Asset.CashShop</code>) e ao crédito de premium/silk na conta. Ações previstas: ver detalhe, reemitir entrega, estornar.</p>
         </div>
 
         <!-- Financeiro: Fluxo de caixa (admin) -->
@@ -392,8 +439,22 @@
             <div class="stat-card"><span class="stat-label">Pedidos pagos (mês)</span><strong class="soon">em breve</strong></div>
             <div class="stat-card"><span class="stat-label">Ticket médio</span><strong class="soon">em breve</strong></div>
           </div>
-          <div class="soon-box">
-            <p>Relatórios consolidados quando o endpoint financeiro estiver no ar (ver plano).</p>
+
+          <h3 style="margin:22px 0 10px;font-family:'Barlow Condensed';font-weight:800">Entradas por período</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Período</th>
+                  <th>Entradas</th>
+                  <th>Pedidos pagos</th>
+                  <th>Ticket médio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="table-state"><td colspan="4">Em avaliação — os relatórios consolidados aparecem aqui quando o módulo financeiro for ativado.</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

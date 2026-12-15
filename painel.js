@@ -282,6 +282,12 @@
     if (charsSearch) charsSearch.addEventListener("input", () =>
       degrade("chars-state", "A busca fica ativa quando os personagens forem carregados do servidor."));
 
+    // Financeiro: botões de ativar gateway (em avaliação — nada liga ainda)
+    document.querySelectorAll("[data-gw]").forEach((btn) => btn.addEventListener("click", () => {
+      const m = $("gateways-msg");
+      if (m) { m.textContent = "Em avaliação — ativar gateways depende da decisão sobre monetização e passa por revisão de segurança antes."; m.className = "msg err"; }
+    }));
+
     // Minha conta: trocar senha (mesma regra do cadastro: 6-16 ASCII visíveis)
     const pwForm = $("password-form");
     if (pwForm) pwForm.addEventListener("submit", async (e) => {

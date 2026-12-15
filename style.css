@@ -210,6 +210,7 @@ label.check input { width: auto; }
 .char-card .char-meta { color: var(--muted); font-size: .88rem; }
 .char-card.is-empty { grid-column: 1 / -1; color: var(--muted); font-style: italic; text-align: center; padding: 26px 16px; }
 .field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .82rem; }
+.muted-cell { color: var(--muted); font-style: italic; }
 
 @media (max-width: 760px) {
   .panel-layout { grid-template-columns: 1fr; }

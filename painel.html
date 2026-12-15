@@ -40,7 +40,11 @@
         <button class="btn" type="submit" id="login-btn">Entrar</button>
         <p class="msg" id="login-msg" role="status"></p>
       </form>
-      <p class="note small">Ainda não tem conta? <a href="index.html#cadastro">Crie uma aqui</a>.</p>
+      <p class="note small login-links">
+        <a href="recuperar.html">Esqueci minha senha</a>
+        <span aria-hidden="true">·</span>
+        <a href="cadastro.html">Criar uma conta</a>
+      </p>
     </div>
   </section>
 
@@ -65,6 +69,8 @@
 
         <div class="pnav-group admin-only" hidden>Website</div>
         <button class="pnav-item admin-only" data-tab="config" hidden>⚙️ Configurações</button>
+        <button class="pnav-item admin-only" data-tab="downloads" hidden>⬇️ Downloads</button>
+        <button class="pnav-item admin-only" data-tab="smtp" hidden>✉️ Servidor SMTP</button>
         <button class="pnav-item admin-only" data-tab="api" hidden>🔌 API</button>
 
         <div class="pnav-group admin-only" hidden>Financeiro</div>
@@ -175,6 +181,62 @@
             <h3>Chaves e integrações</h3>
             <p>Geração/revogação de chaves de API e tokens de integração entram quando o endpoint de admin de API estiver no ar (ver plano). Nenhum segredo fica no site.</p>
           </div>
+        </div>
+
+        <!-- Website > Downloads (admin) -->
+        <div class="tab" data-tab="downloads" hidden>
+          <h2>Downloads <span class="pill">admin</span></h2>
+          <p class="section-sub">Controle os links de download: cliente do jogo e ferramentas. A página pública <a href="download.html" target="_blank" rel="noopener">/download</a> lê daqui.</p>
+          <form id="downloads-form" class="card-form" style="max-width:640px">
+            <label>Cliente do jogo (link principal)
+              <input name="DOWNLOAD_URL" type="url" placeholder="https://... (Google Drive, MEGA, torrent)">
+            </label>
+            <label>Espelho/alternativo (opcional)
+              <input name="DOWNLOAD_MIRROR" type="url" placeholder="https://...">
+            </label>
+            <label>Tamanho do cliente (texto)
+              <input name="DOWNLOAD_SIZE" type="text" maxlength="40" placeholder="ex.: ~24 GB">
+            </label>
+            <label>Driver NVIDIA (link)
+              <input name="DRIVER_NVIDIA" type="url" placeholder="https://www.nvidia.com/pt-br/geforce/drivers/">
+            </label>
+            <label>Driver AMD/ATI (link)
+              <input name="DRIVER_AMD" type="url" placeholder="https://www.amd.com/pt/support">
+            </label>
+            <button class="btn form-btn" type="submit" id="downloads-save">Salvar downloads</button>
+            <p class="msg" id="downloads-msg" role="status"></p>
+          </form>
+          <p class="note small">Enquanto o endpoint <code>/api/admin/settings</code> não existir, isto mostra os valores atuais e o salvar fica desativado. Os links de ferramentas padrão (DirectX, Visual C++) já vêm na página de download.</p>
+        </div>
+
+        <!-- Website > Servidor SMTP (admin) -->
+        <div class="tab" data-tab="smtp" hidden>
+          <h2>Servidor SMTP <span class="pill">admin</span></h2>
+          <p class="section-sub">Configuração de e-mail do servidor — usada na recuperação de senha e avisos.</p>
+          <form id="smtp-form" class="card-form" style="max-width:640px">
+            <label>Servidor (host)
+              <input name="SMTP_HOST" type="text" maxlength="120" placeholder="ex.: smtp.gmail.com">
+            </label>
+            <label>Porta
+              <input name="SMTP_PORT" type="number" min="1" max="65535" placeholder="587">
+            </label>
+            <label>Usuário
+              <input name="SMTP_USER" type="text" maxlength="160" placeholder="ex.: no-reply@seudominio.com" autocomplete="off">
+            </label>
+            <label>Senha
+              <input name="SMTP_PASS" type="password" maxlength="200" placeholder="•••••••• (fica só no servidor)" autocomplete="new-password">
+            </label>
+            <label>Remetente (From)
+              <input name="SMTP_FROM" type="text" maxlength="160" placeholder="Digital Brazukas &lt;no-reply@seudominio.com&gt;">
+            </label>
+            <label class="check-row"><input name="SMTP_TLS" type="checkbox" checked> Usar TLS/STARTTLS</label>
+            <div class="smtp-actions">
+              <button class="btn form-btn" type="submit" id="smtp-save">Salvar SMTP</button>
+              <button class="btn ghost-btn" type="button" id="smtp-test">Enviar e-mail de teste</button>
+            </div>
+            <p class="msg" id="smtp-msg" role="status"></p>
+          </form>
+          <p class="note small">⚠️ A <strong>senha do SMTP é um segredo</strong>: ela vai direto para o servidor (endpoint <code>/api/admin/smtp</code>) e <strong>nunca fica salva no site</strong>. Enquanto o endpoint não existir, o salvar fica desativado. Depende da decisão de escopo + revisão da auditoria (como os outros endpoints de admin).</p>
         </div>
 
         <!-- Financeiro: Gateways (admin) -->

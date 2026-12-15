@@ -140,6 +140,56 @@
         } catch { h.textContent = "Inacessível"; h.className = "bad-text"; }
       });
     }
+
+    // Generic admin settings form: PUT to an endpoint, degrade if it doesn't exist yet.
+    function bindSettingsForm(formId, msgId, endpoint) {
+      const f = $(formId); if (!f) return;
+      const m = $(msgId);
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {};
+        new FormData(f).forEach((v, k) => (payload[k] = v));
+        f.querySelectorAll('input[type="checkbox"]').forEach((c) => (payload[c.name] = c.checked));
+        m.textContent = "Salvando…"; m.className = "msg ok";
+        try {
+          const r = await fetch(api + endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+            body: JSON.stringify(payload)
+          });
+          if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint " + endpoint + ")."; m.className = "msg err"; }
+          else if (r.ok) { m.textContent = "Salvo."; m.className = "msg ok"; }
+          else { m.textContent = "Não foi possível salvar."; m.className = "msg err"; }
+        } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+      });
+    }
+
+    // Downloads: prefill client URL from config.js; save via settings endpoint.
+    const dlForm = $("downloads-form");
+    if (dlForm && cfg.DOWNLOAD_URL && dlForm.elements.DOWNLOAD_URL) dlForm.elements.DOWNLOAD_URL.value = cfg.DOWNLOAD_URL;
+    bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings");
+
+    // SMTP: no secret is prefilled. Save and test go to the server only.
+    bindSettingsForm("smtp-form", "smtp-msg", "/api/admin/smtp");
+    const smtpTest = $("smtp-test");
+    if (smtpTest) {
+      smtpTest.addEventListener("click", async () => {
+        const m = $("smtp-msg"); m.textContent = "Enviando teste…"; m.className = "msg ok";
+        const f = $("smtp-form"); const payload = {};
+        new FormData(f).forEach((v, k) => (payload[k] = v));
+        payload.SMTP_TLS = f.elements.SMTP_TLS.checked;
+        try {
+          const r = await fetch(api + "/api/admin/smtp/test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+            body: JSON.stringify(payload)
+          });
+          if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
+          else if (r.ok) { m.textContent = "E-mail de teste enviado. Confira a caixa de entrada."; m.className = "msg ok"; }
+          else { m.textContent = "Falha ao enviar o teste. Confira os dados."; m.className = "msg err"; }
+        } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+      });
+    }
   }
 
   // ---- Login ----

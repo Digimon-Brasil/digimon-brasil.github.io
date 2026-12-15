@@ -9,7 +9,11 @@
 // ADMIN_PANEL_URL: painel admin Blazor (só a staff, roda em 127.0.0.1 no servidor). Mostrado no painel só para admins.
 window.DMB_CONFIG = {
   API_URL: "http://localhost:5080",
-  DOWNLOAD_URL: "",
+  DOWNLOAD_URL: "",       // cliente do jogo (link principal)
+  DOWNLOAD_MIRROR: "",    // espelho/alternativo (opcional)
+  DOWNLOAD_SIZE: "",      // texto do tamanho, ex.: "~24 GB"
+  DRIVER_NVIDIA: "",      // sobrescreve o link do driver NVIDIA (opcional)
+  DRIVER_AMD: "",         // sobrescreve o link do driver AMD (opcional)
   TRAILER_URL: "",
   DISCORD_URL: "https://discord.gg/WRRxxFGM3K",
   ADMIN_PANEL_URL: "http://127.0.0.1:41001"

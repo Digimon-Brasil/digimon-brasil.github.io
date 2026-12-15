@@ -31,16 +31,8 @@
   refreshStatus();
   setInterval(refreshStatus, 30000);
 
-  // Download / Play
-  const play = $("play-btn"), dlShortcut = $("dl-shortcut");
-  if (cfg.DOWNLOAD_URL) {
-    if (play) { play.href = cfg.DOWNLOAD_URL; play.removeAttribute("aria-disabled"); play.target = "_blank"; play.rel = "noopener"; }
-    if (dlShortcut) { dlShortcut.href = cfg.DOWNLOAD_URL; dlShortcut.target = "_blank"; dlShortcut.rel = "noopener"; }
-  } else if (play) {
-    // No download yet: "Jogar grátis" leads to account creation (the real first step), stays active.
-    play.href = "cadastro.html";
-    play.removeAttribute("aria-disabled");
-  }
+  // "Jogar grátis" / "Baixar o jogo" levam à página de download (requisitos + cliente + ferramentas).
+  // Os hrefs já apontam para download.html no HTML; nada a fazer aqui.
 
   // Trailer — inactive until a real URL is configured (no fake video).
   const trailer = $("trailer-btn");

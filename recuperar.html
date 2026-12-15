@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recuperar senha — Digital Brazukas</title>
+  <meta name="description" content="Recupere o acesso à sua conta do Digital Brazukas.">
+  <meta name="theme-color" content="#03112B">
+  <link rel="icon" type="image/png" href="assets/favicon-digital-brazukas.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      </a>
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="guias.html">Guias</a>
+      </nav>
+      <div class="header-right">
+        <a class="enter" href="painel.html">Entrar</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container auth-wrap">
+      <h1 class="page-title">Recuperar senha</h1>
+      <p class="sub">Informe o e-mail cadastrado. Enviaremos um link para você criar uma nova senha.</p>
+      <form id="recover-form" class="card-form" novalidate>
+        <label>E-mail da conta
+          <input name="email" type="email" autocomplete="email" required maxlength="200">
+        </label>
+        <button class="btn btn-primary form-btn" type="submit" id="recover-btn">ENVIAR LINK</button>
+        <p class="msg" id="recover-msg" role="status"></p>
+      </form>
+      <p class="sub auth-foot"><a href="painel.html">Voltar para o login</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <img class="foot-logo" src="assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="recuperar.js"></script>
+</body>
+</html>

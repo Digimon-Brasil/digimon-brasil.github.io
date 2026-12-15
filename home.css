@@ -116,6 +116,17 @@ a { color: var(--cyan); text-decoration: none; }
 .site-footer { border-top: 1px solid var(--border-soft); background: var(--header-bg); padding: 26px 0; color: var(--muted); font-size: .85rem; }
 .site-footer .foot-brand { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-style: italic; color: var(--text); font-size: 1.1rem; margin: 0 0 8px; }
 
+/* ===== Auth pages (cadastro, login, recuperar) com personagens ao fundo ===== */
+.auth-page { position: relative; }
+.auth-page::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url("assets/card-evento.png") center/cover no-repeat; }
+.auth-page::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(2,15,38,.80) 0%, rgba(2,15,38,.90) 60%, rgba(2,15,38,.96) 100%); }
+.auth-page .page { min-height: calc(100vh - 64px); display: flex; align-items: center; }
+.auth-wrap { width: 100%; max-width: 480px; margin: 0 auto; }
+.auth-page form.card-form { background: rgba(6,26,53,.94); backdrop-filter: blur(6px); box-shadow: 0 24px 70px rgba(0,0,0,.55); border-color: rgba(33,231,247,.25); }
+.auth-page .page-title { text-align: center; }
+.auth-page .sub { text-align: center; }
+.auth-foot { text-align: center; margin-top: 18px; }
+
 /* ===== Forms / inner pages (cadastro, guias) ===== */
 .page { padding: 48px 0 64px; min-height: 60vh; }
 .page h1.page-title { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(2rem, 4vw, 3rem); color: var(--text); margin: 0 0 6px; }
@@ -136,6 +147,25 @@ form.card-form small { color: var(--muted); font-weight: 400; }
 .prose code { background: #071A33; border: 1px solid var(--border-soft); border-radius: 6px; padding: 1px 6px; }
 .prose details { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 0 18px; margin-bottom: 10px; }
 .prose summary { cursor: pointer; font-weight: 700; color: var(--text); padding: 15px 0; }
+
+/* ===== Download page ===== */
+.dl-main { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: center; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; padding: 22px 24px; margin-bottom: 14px; }
+.dl-main .btn { padding: 14px 26px; font-size: 1.3rem; }
+.dl-size { color: var(--muted); }
+.dl-mirror { margin-left: auto; }
+.req-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+.req-table th, .req-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-soft); font-size: .95rem; }
+.req-table tr:last-child th, .req-table tr:last-child td { border-bottom: 0; }
+.req-table thead th { background: var(--surface-2); color: var(--text); font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.05rem; }
+.req-table tbody th { color: var(--muted); font-weight: 700; width: 170px; }
+.req-table tbody td { color: var(--body-text); }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tool { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.tool h3 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; color: var(--text); font-size: 1.25rem; }
+.tool p { margin: 0; color: var(--muted); font-size: .9rem; flex: 1; }
+.tool .btn { align-self: flex-start; padding: 9px 18px; }
+.dl-note { margin-top: 10px; }
+@media (max-width: 560px) { .req-table tbody th { width: auto; } .dl-mirror { margin-left: 0; } }
 
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {

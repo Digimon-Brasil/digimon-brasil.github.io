@@ -157,6 +157,29 @@ label.check input { width: auto; }
 .soon-box h3 { margin: 0 0 8px; color: var(--text); }
 .eval-banner { background: rgba(245,165,36,.1); border: 1px solid rgba(245,165,36,.4); color: var(--accent); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; font-size: .92rem; font-weight: 600; }
 
+/* Login screen — same look as the cadastro page (Barlow heading + characters bg) */
+#login-view { position: relative; min-height: calc(100vh - 60px); display: flex; align-items: center; }
+#login-view::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url("assets/card-evento.png") center/cover no-repeat; }
+#login-view::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(2,15,38,.80), rgba(2,15,38,.94)); }
+#login-view .wrap.narrow { width: 100%; }
+#login-view h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: .5px; text-align: center; margin-bottom: 6px; }
+#login-view .section-sub { text-align: center; }
+#login-view form { background: rgba(6,26,53,.94); backdrop-filter: blur(6px); box-shadow: 0 24px 70px rgba(0,0,0,.55); border-color: rgba(33,231,247,.25); }
+.login-links { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.login-links a { color: var(--accent-2); }
+
+/* Panel headings in the brand font, for consistency with the site */
+.panel-content h2, #login-view h2 { font-family: "Barlow Condensed", sans-serif; }
+.panel-content h2 { font-weight: 800; }
+
+/* New admin form controls (Downloads / SMTP) */
+.form-btn { font-size: 1.02rem; }
+.btn.ghost-btn { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn.ghost-btn:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+.check-row { display: flex; flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
+.check-row input { width: auto; }
+.smtp-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
 @media (max-width: 760px) {
   .panel-layout { grid-template-columns: 1fr; }
   .panel-nav { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download — Digital Brazukas</title>
+  <meta name="description" content="Baixe o cliente do Digital Brazukas, veja os requisitos e as ferramentas necessárias.">
+  <meta name="theme-color" content="#03112B">
+  <link rel="icon" type="image/png" href="assets/favicon-digital-brazukas.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      </a>
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="guias.html">Guias</a>
+        <a href="index.html#novidades">Novidades</a>
+      </nav>
+      <div class="header-right">
+        <a class="enter" href="painel.html">Entrar</a>
+        <a class="btn btn-primary header-cta" href="cadastro.html">CRIAR CONTA</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <h1 class="page-title">Baixar o jogo</h1>
+      <p class="sub">Cliente completo para Windows. Baixe uma vez e jogue sempre.</p>
+
+      <div class="dl-main">
+        <a class="btn btn-primary" id="client-btn" href="#" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:1em;height:1em;vertical-align:-2px;margin-right:8px"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="client-btn-label">Link em breve</span>
+        </a>
+        <span class="dl-size" id="client-size">Cliente para Windows 64-bit</span>
+        <a class="btn btn-ghost dl-mirror" id="client-mirror" href="#" hidden target="_blank" rel="noopener">Espelho alternativo</a>
+      </div>
+      <p class="note small dl-note">Dica: extraia numa pasta sem acento (ex.: <code>C:\Games\Digital Brazukas</code>) e rode o <code>vcredist_x86.exe</code> da pasta na primeira vez. Passo a passo nos <a href="guias.html#como-jogar">Guias</a>.</p>
+
+      <h2 style="font-family:'Barlow Condensed';font-weight:800;color:var(--text);margin:40px 0 14px;font-size:1.6rem">Requisitos</h2>
+      <table class="req-table">
+        <thead>
+          <tr><th>Componente</th><th>Mínimo</th><th>Recomendado</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Processador</th><td>Intel Core 2 Duo ou equivalente</td><td>Intel Core i5 / AMD Ryzen 5</td></tr>
+          <tr><th>Memória (RAM)</th><td>4 GB</td><td>8 GB</td></tr>
+          <tr><th>Placa de vídeo</th><td>GeForce GT 220 / Radeon HD (512 MB)</td><td>GeForce GTX 750+ / equivalente (2 GB)</td></tr>
+          <tr><th>Sistema</th><td>Windows 10 64-bit</td><td>Windows 11 64-bit</td></tr>
+          <tr><th>Espaço em disco</th><td>30 GB livres</td><td>30 GB livres (SSD)</td></tr>
+          <tr><th>DirectX</th><td>9.0c</td><td>9.0c</td></tr>
+        </tbody>
+      </table>
+
+      <h2 style="font-family:'Barlow Condensed';font-weight:800;color:var(--text);margin:40px 0 14px;font-size:1.6rem">Ferramentas (caso precise)</h2>
+      <p class="sub">Se o jogo não abrir, instale estes utilitários gratuitos. Links oficiais dos fabricantes.</p>
+      <div class="tools-grid">
+        <div class="tool">
+          <h3>DirectX 9.0c</h3>
+          <p>Runtime que o jogo usa para rodar os gráficos. Instale se aparecer erro de d3dx9.</p>
+          <a class="btn btn-primary" href="https://www.microsoft.com/download/details.aspx?id=35" target="_blank" rel="noopener">Baixar</a>
+        </div>
+        <div class="tool">
+          <h3>Visual C++ 2010 (x86)</h3>
+          <p>Biblioteca necessária na primeira execução (vcredist_x86). Também vem na pasta do jogo.</p>
+          <a class="btn btn-primary" href="https://www.microsoft.com/download/details.aspx?id=26999" target="_blank" rel="noopener">Baixar</a>
+        </div>
+        <div class="tool">
+          <h3>Driver NVIDIA</h3>
+          <p>Driver de vídeo atualizado para placas GeForce.</p>
+          <a class="btn btn-primary" id="drv-nvidia" href="https://www.nvidia.com/pt-br/geforce/drivers/" target="_blank" rel="noopener">Baixar</a>
+        </div>
+        <div class="tool">
+          <h3>Driver AMD / ATI</h3>
+          <p>Driver de vídeo atualizado para placas Radeon.</p>
+          <a class="btn btn-primary" id="drv-amd" href="https://www.amd.com/pt/support" target="_blank" rel="noopener">Baixar</a>
+        </div>
+      </div>
+      <p class="note small" style="margin-top:16px">Os links de download são mantidos pela staff pelo painel de administração.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <img class="foot-logo" src="assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="download.js"></script>
+</body>
+</html>

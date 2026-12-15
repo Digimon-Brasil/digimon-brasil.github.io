@@ -1,6 +1,7 @@
 (function () {
   const cfg = window.DMB_CONFIG || {};
-  const api = (cfg.API_URL || "").replace(/\/+$/, "");
+  // Served by the API itself (http://host:5080): talk to the same origin. Otherwise use the configured URL.
+  const api = (location.protocol === "http:" ? location.origin : (cfg.API_URL || "")).replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
 
   // Server status

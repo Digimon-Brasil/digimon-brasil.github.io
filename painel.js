@@ -84,6 +84,7 @@
     applyAccount({ username: "Visitante", email: "—", accessLevel: "Jogador", createdAt: null });
     $("logout-link").hidden = true;
     $("user-role").textContent = "visitante";
+    const gb = $("guest-banner"); if (gb) gb.hidden = false;
   }
 
   // ---- Admin tools (Website > Configurações, API) ----

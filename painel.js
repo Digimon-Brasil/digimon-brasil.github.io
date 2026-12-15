@@ -68,8 +68,11 @@
   // determinístico pelo nome (visitante = Garurumon).
   const DIGIMON = [
     { key: "agumon", name: "Agumon", src: "/assets/digimon-agumon.png" },
-    { key: "wargreymon", name: "WarGreymon", src: "/assets/digimon-wargreymon.png" },
-    { key: "garurumon", name: "Garurumon", src: "/assets/digimon-garurumon.png" }
+    { key: "gabumon", name: "Gabumon", src: "/assets/digimon-gabumon.png" },
+    { key: "patamon", name: "Patamon", src: "/assets/digimon-patamon.png" },
+    { key: "biyomon", name: "Biyomon", src: "/assets/digimon-biyomon.png" },
+    { key: "garurumon", name: "Garurumon", src: "/assets/digimon-garurumon.png" },
+    { key: "wargreymon", name: "WarGreymon", src: "/assets/digimon-wargreymon.png" }
   ];
   function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* modo privado */ } }

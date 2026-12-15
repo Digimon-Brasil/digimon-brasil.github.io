@@ -64,9 +64,9 @@
   }
 
   // Avatar temático: um Digimon por perfil (determinístico pelo nome; visitante = Garurumon)
-  const DIGIMON_AVATARS = ["/assets/digimon-agumon.jpg", "/assets/digimon-wargreymon.jpg", "/assets/digimon-garurumon.jpg"];
+  const DIGIMON_AVATARS = ["/assets/digimon-agumon.png", "/assets/digimon-wargreymon.png", "/assets/digimon-garurumon.png"];
   function avatarFor(name) {
-    if (!name || name === "Visitante") return "/assets/digimon-garurumon.jpg";
+    if (!name || name === "Visitante") return "/assets/digimon-garurumon.png";
     let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return DIGIMON_AVATARS[h % DIGIMON_AVATARS.length];
   }

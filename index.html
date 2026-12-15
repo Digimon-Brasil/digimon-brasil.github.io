@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digimon Brasil</title>
+  <meta name="description" content="Digimon Brasil - servidor privado. Crie sua conta e jogue.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="#">Digimon <span>Brasil</span></a>
+      <nav>
+        <a href="#cadastro">Cadastro</a>
+        <a href="#download">Download</a>
+        <a href="#como-jogar">Como jogar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>Seu parceiro digital está esperando.</h1>
+        <p class="lead">Servidor brasileiro, feito entre amigos. Crie sua conta, baixe o cliente e entre no mundo digital.</p>
+        <div class="status" id="status" aria-live="polite">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Verificando servidor…</span>
+        </div>
+        <div class="stats">
+          <div><strong id="stat-accounts">–</strong><span>contas</span></div>
+          <div><strong id="stat-tamers">–</strong><span>tamers</span></div>
+        </div>
+        <a class="btn" href="#cadastro">Criar conta</a>
+      </div>
+    </section>
+
+    <section id="cadastro" class="panel">
+      <div class="wrap narrow">
+        <h2>Criar conta</h2>
+        <form id="register-form" novalidate>
+          <label>Usuário
+            <input name="username" autocomplete="username" required minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}">
+            <small>4 a 16 letras ou números, sem espaço.</small>
+          </label>
+          <label>E-mail
+            <input name="email" type="email" autocomplete="email" required maxlength="200">
+          </label>
+          <label>Senha
+            <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
+            <small>6 a 16 caracteres, sem espaço nem acento.</small>
+          </label>
+          <label>Confirmar senha
+            <input name="confirm" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
+          </label>
+          <button class="btn" type="submit" id="register-btn">Criar conta</button>
+          <p class="msg" id="register-msg" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="download" class="panel alt">
+      <div class="wrap narrow">
+        <h2>Download</h2>
+        <p>Cliente completo para Windows (cerca de 24 GB).</p>
+        <a class="btn" id="download-btn" href="#" aria-disabled="true">Link em breve</a>
+      </div>
+    </section>
+
+    <section id="como-jogar" class="panel">
+      <div class="wrap narrow">
+        <h2>Como jogar</h2>
+        <ol class="steps">
+          <li>Crie sua conta acima.</li>
+          <li>Baixe e extraia o cliente em uma pasta sem acento, por exemplo <code>C:\Games\Digimon Brasil</code>.</li>
+          <li>Instale o <code>vcredist_x86.exe</code> que vem na pasta (só na primeira vez).</li>
+          <li>Abra o <code>DigimonBrasil.exe</code> e entre com o usuário e a senha que você criou.</li>
+          <li>No primeiro login o jogo pede uma senha secundária: escolha e guarde.</li>
+        </ol>
+        <p class="note" id="discord-note" hidden>Dúvidas? Entre no nosso <a id="discord-link" href="#" target="_blank" rel="noopener">Discord</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Digimon Brasil é um projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. Marcas pertencem aos seus respectivos donos.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

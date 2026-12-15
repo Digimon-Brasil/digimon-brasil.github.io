@@ -1,14 +1,16 @@
-// Configuração do site Digimon Brasil.
+// Configuração do site Digital Masters World.
 // API_URL: endereço da API de cadastro/painel (DigimonBrasil.RegisterApi, porta 5080).
 //   - Testando no PC do servidor: http://localhost:5080
 //   - Na VPS: use HTTPS, ex.: https://api.seudominio.com (o GitHub Pages é https e bloqueia API http que não seja localhost)
 //   Obs.: quando o próprio API serve o site (http), o site fala com a mesma origem e ignora este valor.
 // DOWNLOAD_URL: link do cliente do jogo (Google Drive, MEGA, etc.). Vazio = "em breve".
+// TRAILER_URL: link do trailer (YouTube, etc.). Vazio = botão em estado inativo.
 // DISCORD_URL: convite do Discord da comunidade. Vazio = "em breve".
-// ADMIN_PANEL_URL: painel admin Blazor (só a staff, roda em 127.0.0.1 no servidor). Mostrado no painel do jogador só para admins.
+// ADMIN_PANEL_URL: painel admin Blazor (só a staff, roda em 127.0.0.1 no servidor). Mostrado no painel só para admins.
 window.DMB_CONFIG = {
   API_URL: "http://localhost:5080",
   DOWNLOAD_URL: "",
+  TRAILER_URL: "",
   DISCORD_URL: "https://discord.gg/WRRxxFGM3K",
   ADMIN_PANEL_URL: "http://127.0.0.1:41001"
 };

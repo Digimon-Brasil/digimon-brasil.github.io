@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta — Digital Masters World</title>
+  <meta name="description" content="Crie sua conta no Digital Masters World e entre no Mundo Digital.">
+  <meta name="theme-color" content="#03112B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF7A17'/%3E%3Ctext x='16' y='23' font-size='19' font-family='system-ui' font-weight='800' font-style='italic' text-anchor='middle' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html" aria-label="Digital Masters World — início">
+        <span class="b1">DIGITAL MASTERS</span>
+        <span class="b2">WORLD <span class="swoosh" aria-hidden="true">⌒</span></span>
+      </a>
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="guias.html">Guias</a>
+      </nav>
+      <div class="header-right">
+        <a class="enter" href="painel.html">Entrar</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container narrow">
+      <h1 class="page-title">Criar conta</h1>
+      <p class="sub">Leva menos de um minuto. A mesma conta serve para entrar no jogo.</p>
+      <form id="register-form" class="card-form" novalidate>
+        <label>Usuário
+          <input name="username" autocomplete="username" required minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}">
+          <small>4 a 16 letras ou números, sem espaço.</small>
+        </label>
+        <label>E-mail
+          <input name="email" type="email" autocomplete="email" required maxlength="200">
+          <small>Usado só para recuperar a conta. Não divulgamos.</small>
+        </label>
+        <label>Senha
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
+          <small>6 a 16 caracteres, sem espaço nem acento.</small>
+        </label>
+        <label>Confirmar senha
+          <input name="confirm" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
+        </label>
+        <button class="btn btn-primary form-btn" type="submit" id="register-btn">CRIAR CONTA</button>
+        <p class="msg" id="register-msg" role="status"></p>
+      </form>
+      <p class="sub" style="margin-top:18px">Já tem conta? <a href="painel.html">Entrar no painel</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="foot-brand">DIGITAL MASTERS WORLD</p>
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="register.js"></script>
+</body>
+</html>

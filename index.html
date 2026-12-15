@@ -3,178 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Digimon Brasil — Servidor privado de Digimon Masters Online</title>
-  <meta name="description" content="Digimon Brasil: servidor privado e gratuito de Digimon Masters Online, feito por fãs. Crie sua conta, baixe o cliente e entre no Mundo Digital.">
-  <meta name="theme-color" content="#0b1220">
-  <meta property="og:title" content="Digimon Brasil">
-  <meta property="og:description" content="Servidor privado e gratuito de Digimon Masters Online, feito por fãs brasileiros.">
+  <title>Digital Masters World — MMORPG Digimon brasileiro</title>
+  <meta name="description" content="Digital Masters World: entre no Mundo Digital, encontre seu parceiro e viva sua própria aventura. Servidor brasileiro, gratuito, feito por fãs.">
+  <meta name="theme-color" content="#03112B">
+  <meta property="og:title" content="Digital Masters World">
+  <meta property="og:description" content="O Mundo Digital precisa de você. MMORPG Digimon brasileiro, gratuito e feito por fãs.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5a524'/%3E%3Ctext x='16' y='23' font-size='20' font-family='system-ui' font-weight='700' text-anchor='middle' fill='%231a1200'%3ED%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF7A17'/%3E%3Ctext x='16' y='23' font-size='19' font-family='system-ui' font-weight='800' font-style='italic' text-anchor='middle' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-row">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true">D</span>
-        Digimon <span class="brand-accent">Brasil</span>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="#top" aria-label="Digital Masters World — início">
+        <span class="b1">DIGITAL MASTERS</span>
+        <span class="b2">WORLD <span class="swoosh" aria-hidden="true">⌒</span></span>
       </a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="guias.html">O jogo</a>
+        <a href="#novidades">Novidades</a>
+        <a href="guias.html">Guias</a>
+        <a class="nav-discord" id="nav-comunidade" href="#novidades">Comunidade</a>
+      </nav>
+      <div class="header-right">
+        <a class="enter" href="painel.html">Entrar</a>
+        <a class="btn btn-primary header-cta" href="cadastro.html">CRIAR CONTA</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
         <span></span><span></span><span></span>
       </button>
-      <nav id="nav">
-        <a href="#cadastro">Cadastro</a>
-        <a href="#download">Download</a>
-        <a href="#como-jogar">Como jogar</a>
-        <a href="#regras">Regras</a>
-        <a href="#faq">FAQ</a>
-        <a href="painel.html">Painel</a>
-        <a class="nav-discord" id="nav-discord" href="#" hidden target="_blank" rel="noopener">Discord</a>
-      </nav>
     </div>
   </header>
 
   <main id="top">
+    <!-- Hero -->
     <section class="hero">
-      <div class="grid-bg" aria-hidden="true"></div>
-      <div class="wrap hero-inner">
-        <span class="badge">Servidor brasileiro • Gratuito • Feito por fãs</span>
-        <h1>Seu parceiro digital está <span class="hl">esperando</span>.</h1>
-        <p class="lead">Um servidor de Digimon Masters Online brasileiro, feito entre amigos. Crie sua conta, baixe o cliente e entre no Mundo Digital para treinar, evoluir e enfrentar os maiores Digimon.</p>
-
-        <div class="status-row">
-          <div class="status" id="status" aria-live="polite">
-            <span class="dot" id="status-dot"></span>
-            <span id="status-text">Verificando servidor…</span>
+      <img class="hero-img" src="assets/hero-digital-world.png" alt="WarGreymon, MetalGarurumon e Agumon no Mundo Digital" fetchpriority="high" width="2178" height="726">
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <p class="eyebrow">Seu próximo capítulo começa aqui</p>
+          <h1>O mundo digital<br>precisa de <span class="accent">você.</span></h1>
+          <p class="hero-desc">Encontre seu parceiro. Supere seus limites.<br>Viva sua própria aventura no Mundo Digital.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" id="play-btn" href="#" aria-disabled="true">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              JOGAR GRÁTIS
+            </a>
+            <a class="btn btn-ghost" id="trailer-btn" href="#" aria-disabled="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              ASSISTIR AO TRAILER
+            </a>
           </div>
-          <div class="stats">
-            <div><strong id="stat-accounts">–</strong><span>contas</span></div>
-            <div><strong id="stat-tamers">–</strong><span>tamers</span></div>
-          </div>
-        </div>
-
-        <div class="hero-cta">
-          <a class="btn" href="#cadastro">Criar conta grátis</a>
-          <a class="btn ghost" href="#como-jogar">Como começar</a>
+          <p class="hero-platform">Disponível para Windows</p>
         </div>
       </div>
     </section>
 
-    <section id="cadastro" class="panel">
-      <div class="wrap narrow">
-        <h2>Criar conta</h2>
-        <p class="section-sub">Leva menos de um minuto. A mesma conta serve para entrar no jogo.</p>
-        <form id="register-form" novalidate>
-          <label>Usuário
-            <input name="username" autocomplete="username" required minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}">
-            <small>4 a 16 letras ou números, sem espaço.</small>
-          </label>
-          <label>E-mail
-            <input name="email" type="email" autocomplete="email" required maxlength="200">
-            <small>Usado só para recuperar a conta. Não divulgamos.</small>
-          </label>
-          <label>Senha
-            <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
-            <small>6 a 16 caracteres, sem espaço nem acento.</small>
-          </label>
-          <label>Confirmar senha
-            <input name="confirm" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
-          </label>
-          <button class="btn" type="submit" id="register-btn">Criar conta</button>
-          <p class="msg" id="register-msg" role="status"></p>
-        </form>
+    <!-- Shortcut / status bar -->
+    <section class="shortcut-bar">
+      <div class="container shortcut-row">
+        <span class="status" id="status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Status do servidor</span>
+        </span>
+        <span class="shortcut-sep" aria-hidden="true"></span>
+        <a id="dl-shortcut" href="cadastro.html">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Baixar o jogo
+        </a>
+        <span class="shortcut-sep" aria-hidden="true"></span>
+        <a href="guias.html">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h9a3 3 0 013 3v11a2.5 2.5 0 00-2.5-2.5H4zM20 5h-1a3 3 0 00-3 3v11a2.5 2.5 0 012.5-2.5H20z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Guia para iniciantes
+        </a>
+        <span class="shortcut-sep" aria-hidden="true"></span>
+        <a id="discord-shortcut" href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0015 4l-.2.4a12.6 12.6 0 015 2.6 15.7 15.7 0 00-13.6 0 12.6 12.6 0 015-2.6L10 4a17 17 0 00-4.3 1.4C2.7 9.9 1.9 14.3 2.3 18.6a17 17 0 005.2 2.6l.7-1a11 11 0 01-1.8-.9l.4-.3a12.1 12.1 0 0010.4 0l.4.3a11 11 0 01-1.8.9l.7 1a17 17 0 005.2-2.6c.5-5-.8-9.3-3-13.2zM9.1 15.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm5.8 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>
+          Discord
+        </a>
       </div>
     </section>
 
-    <section id="download" class="panel alt">
-      <div class="wrap narrow">
-        <h2>Download do cliente</h2>
-        <p class="section-sub">Cliente completo para Windows, cerca de 24 GB. Baixe uma vez e jogue sempre.</p>
-        <a class="btn" id="download-btn" href="#" aria-disabled="true">Link em breve</a>
-        <p class="note small">Requisitos: Windows 10/11 64-bit, ~30 GB livres e uma conexão estável para o primeiro download.</p>
-      </div>
-    </section>
-
-    <section id="como-jogar" class="panel">
-      <div class="wrap narrow">
-        <h2>Como jogar</h2>
-        <p class="section-sub">Cinco passos do zero até o Mundo Digital.</p>
-        <ol class="steps">
-          <li><strong>Crie sua conta</strong> no formulário acima.</li>
-          <li><strong>Baixe e extraia</strong> o cliente numa pasta sem acento, por exemplo <code>C:\Games\Digimon Brasil</code>.</li>
-          <li><strong>Instale o <code>vcredist_x86.exe</code></strong> que vem na pasta (só na primeira vez).</li>
-          <li><strong>Abra o launcher</strong> e entre com o usuário e a senha que você criou.</li>
-          <li><strong>Defina a senha secundária</strong> no primeiro login — escolha e guarde bem.</li>
-        </ol>
-        <p class="note" id="discord-note" hidden>Travou em algum passo? Entre no nosso <a id="discord-link" href="#" target="_blank" rel="noopener">Discord</a> que a gente ajuda.</p>
-      </div>
-    </section>
-
-    <section id="regras" class="panel alt">
-      <div class="wrap narrow">
-        <h2>Regras</h2>
-        <p class="section-sub">Poucas, simples e pra todo mundo se divertir.</p>
-        <ul class="rules">
-          <li>Respeite os outros jogadores e a staff. Nada de ofensas, racismo ou assédio.</li>
-          <li>Proibido usar cheats, bots, programas de terceiros ou explorar bugs. Achou um bug? Reporte no Discord.</li>
-          <li>Uma conta por pessoa para eventos. Vender ou trocar contas por dinheiro real é por sua conta e risco.</li>
-          <li>Não faça spam, propaganda de outros servidores nem divulgue links suspeitos no chat.</li>
-          <li>A staff nunca pede sua senha. Nunca compartilhe sua senha com ninguém.</li>
-        </ul>
-        <p class="note small">Quebrar as regras pode levar a suspensão ou banimento, a critério da staff.</p>
-      </div>
-    </section>
-
-    <section id="faq" class="panel">
-      <div class="wrap narrow">
-        <h2>Perguntas frequentes</h2>
-        <div class="faq">
-          <details>
-            <summary>O servidor é de graça?</summary>
-            <p>Sim. É um projeto de fãs, sem fins lucrativos. Você não precisa pagar nada para jogar.</p>
-          </details>
-          <details>
-            <summary>Posso usar meu personagem do jogo oficial?</summary>
-            <p>Não. É um servidor independente, com banco de dados próprio. Você começa um novo personagem aqui.</p>
-          </details>
-          <details>
-            <summary>Esqueci minha senha. E agora?</summary>
-            <p>Entre em contato com a staff pelo Discord com o usuário e o e-mail que você cadastrou para a gente te ajudar.</p>
-          </details>
-          <details>
-            <summary>Dá para jogar no Mac ou no Linux?</summary>
-            <p>Oficialmente só Windows. No Linux algumas pessoas conseguem rodar via Wine/Proton, mas não damos suporte a isso.</p>
-          </details>
-          <details>
-            <summary>Meu antivírus acusou o launcher. É vírus?</summary>
-            <p>Não. Launchers de jogos que injetam o cliente costumam gerar alarme falso. Adicione a pasta do jogo às exceções do antivírus.</p>
-          </details>
-          <details>
-            <summary>Quantas pessoas jogam?</summary>
-            <p>Dá para ver o número de contas e tamers ao vivo no topo desta página. O projeto está começando entre amigos.</p>
-          </details>
+    <!-- Novidades -->
+    <section class="news" id="novidades">
+      <div class="container">
+        <div class="news-head">
+          <h2>O próximo nível da sua aventura</h2>
+          <a class="news-all" id="news-all" href="#novidades">Todas as novidades →</a>
+        </div>
+        <div class="news-grid">
+          <article class="card">
+            <img src="assets/card-evento.png" alt="Tai e seus parceiros Digimon no Mundo Digital" loading="lazy" width="1600" height="816">
+            <div class="card-grad" aria-hidden="true"></div>
+            <div class="card-body">
+              <span class="badge">Evento</span>
+              <h3 class="card-title">Sua jornada começa agora</h3>
+            </div>
+          </article>
+          <article class="card">
+            <img src="assets/card-atualizacao.png" alt="WarGreymon envolto em chamas" loading="lazy" width="1600" height="816">
+            <div class="card-grad" aria-hidden="true"></div>
+            <div class="card-body">
+              <span class="badge">Atualização</span>
+              <h3 class="card-title">Uma nova evolução desperta</h3>
+            </div>
+          </article>
+          <article class="card">
+            <img src="assets/card-comunidade.png" alt="Patamon ao lado de um baú digital brilhante" loading="lazy" width="1600" height="816">
+            <div class="card-grad" aria-hidden="true"></div>
+            <div class="card-body">
+              <span class="badge">Comunidade</span>
+              <h3 class="card-title">Seu próximo parceiro está aqui</h3>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="discord-cta" class="panel alt cta">
-      <div class="wrap narrow center">
-        <h2>Entre na comunidade</h2>
-        <p class="section-sub">Novidades, suporte, eventos e papo com outros tamers acontecem no nosso Discord.</p>
-        <a class="btn discord-btn" id="discord-cta-btn" href="#" hidden target="_blank" rel="noopener">Entrar no Discord</a>
-        <p class="note small" id="discord-cta-soon">Link do Discord em breve.</p>
+    <!-- Callout final -->
+    <section class="callout">
+      <div class="container">
+        <div class="callout-inner">
+          <p class="callout-text">Todo grande Tamer começa com um parceiro.</p>
+          <span class="sep" aria-hidden="true"></span>
+          <a class="btn btn-primary" href="cadastro.html">CRIAR MINHA CONTA</a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <p class="foot-brand">Digimon <span class="brand-accent">Brasil</span></p>
-      <p>Digimon Brasil é um projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. "Digimon", "Digimon Masters" e marcas relacionadas pertencem aos seus respectivos donos.</p>
+  <footer class="site-footer">
+    <div class="container">
+      <p class="foot-brand">DIGITAL MASTERS WORLD</p>
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. "Digimon" e marcas relacionadas pertencem aos seus respectivos donos.</p>
     </div>
   </footer>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>

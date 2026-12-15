@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guias — Digital Masters World</title>
+  <meta name="description" content="Como jogar, regras e perguntas frequentes do Digital Masters World.">
+  <meta name="theme-color" content="#03112B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF7A17'/%3E%3Ctext x='16' y='23' font-size='19' font-family='system-ui' font-weight='800' font-style='italic' text-anchor='middle' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html" aria-label="Digital Masters World — início">
+        <span class="b1">DIGITAL MASTERS</span>
+        <span class="b2">WORLD <span class="swoosh" aria-hidden="true">⌒</span></span>
+      </a>
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="index.html">Início</a>
+        <a href="#como-jogar">Como jogar</a>
+        <a href="#regras">Regras</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-right">
+        <a class="btn btn-primary header-cta" href="cadastro.html">CRIAR CONTA</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container narrow prose">
+      <h1 class="page-title">Guias</h1>
+      <p class="sub">Tudo que você precisa para começar no Mundo Digital.</p>
+
+      <h2 id="como-jogar">Como jogar</h2>
+      <ol>
+        <li><strong>Crie sua conta</strong> na página de <a href="cadastro.html">cadastro</a>.</li>
+        <li><strong>Baixe e extraia</strong> o cliente numa pasta sem acento, por exemplo <code>C:\Games\Digital Masters</code>.</li>
+        <li><strong>Instale o <code>vcredist_x86.exe</code></strong> que vem na pasta (só na primeira vez).</li>
+        <li><strong>Abra o launcher</strong> e entre com o usuário e a senha que você criou.</li>
+        <li><strong>Defina a senha secundária</strong> no primeiro login — escolha e guarde bem.</li>
+      </ol>
+
+      <h2 id="regras">Regras</h2>
+      <ul>
+        <li>Respeite os outros jogadores e a staff. Nada de ofensas, racismo ou assédio.</li>
+        <li>Proibido usar cheats, bots, programas de terceiros ou explorar bugs. Achou um bug? Reporte no Discord.</li>
+        <li>Uma conta por pessoa para eventos. Vender ou trocar contas é por sua conta e risco.</li>
+        <li>Não faça spam, propaganda de outros servidores nem divulgue links suspeitos no chat.</li>
+        <li>A staff nunca pede sua senha. Nunca compartilhe sua senha com ninguém.</li>
+      </ul>
+
+      <h2 id="faq">Perguntas frequentes</h2>
+      <details>
+        <summary>O servidor é de graça?</summary>
+        <p>Sim. É um projeto de fãs, sem fins lucrativos. Você não paga nada para jogar.</p>
+      </details>
+      <details>
+        <summary>Posso usar meu personagem do jogo oficial?</summary>
+        <p>Não. É um servidor independente, com banco de dados próprio. Você começa um novo personagem aqui.</p>
+      </details>
+      <details>
+        <summary>Esqueci minha senha. E agora?</summary>
+        <p>Fale com a staff no Discord com o usuário e o e-mail que você cadastrou.</p>
+      </details>
+      <details>
+        <summary>Meu antivírus acusou o launcher. É vírus?</summary>
+        <p>Não. Launchers de jogos que injetam o cliente costumam gerar alarme falso. Adicione a pasta do jogo às exceções do antivírus.</p>
+      </details>
+      <details>
+        <summary>Dá para jogar no Mac ou no Linux?</summary>
+        <p>Oficialmente só Windows. No Linux algumas pessoas conseguem via Wine/Proton, mas não damos suporte.</p>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="foot-brand">DIGITAL MASTERS WORLD</p>
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var t = document.getElementById("nav-toggle"), n = document.getElementById("nav");
+      if (t && n) t.addEventListener("click", function () {
+        var o = n.classList.toggle("open"); t.setAttribute("aria-expanded", o ? "true" : "false");
+      });
+    })();
+  </script>
+</body>
+</html>

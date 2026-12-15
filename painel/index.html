@@ -92,18 +92,23 @@
         </div>
         <!-- Dashboard -->
         <div class="tab" data-tab="dashboard">
-          <h2>Dashboard</h2>
-          <p class="section-sub">Visão geral do servidor em tempo real.</p>
+          <div class="dash-hero">
+            <span class="dash-hero-avatar" id="dash-hero-avatar">?</span>
+            <div class="dash-hero-text">
+              <h2 id="dash-greeting">Dashboard</h2>
+              <p class="section-sub" id="dash-greeting-sub">Visão geral do servidor em tempo real.</p>
+            </div>
+          </div>
           <div class="cards" id="dash-cards">
-            <div class="stat-card"><span class="stat-label">Servidor</span><strong id="dash-status">—</strong></div>
-            <div class="stat-card"><span class="stat-label" id="dash-online-label">Jogadores online</span><strong id="dash-online">—</strong></div>
-            <div class="stat-card"><span class="stat-label">Total de contas</span><strong id="dash-accounts">—</strong></div>
-            <div class="stat-card"><span class="stat-label">Total de personagens</span><strong id="dash-tamers">—</strong></div>
+            <div class="stat-card"><span class="stat-ic">🖥️</span><div class="stat-body"><span class="stat-label">Servidor</span><strong id="dash-status">—</strong></div></div>
+            <div class="stat-card accent"><span class="stat-ic">🟢</span><div class="stat-body"><span class="stat-label" id="dash-online-label">Jogadores online</span><strong id="dash-online">—</strong></div></div>
+            <div class="stat-card"><span class="stat-ic">👥</span><div class="stat-body"><span class="stat-label">Total de contas</span><strong id="dash-accounts">—</strong></div></div>
+            <div class="stat-card"><span class="stat-ic">🧩</span><div class="stat-body"><span class="stat-label">Total de personagens</span><strong id="dash-tamers">—</strong></div></div>
           </div>
           <div class="cards" id="dash-extra">
-            <div class="stat-card"><span class="stat-label">Pico de online (hoje)</span><strong id="dash-peak" class="soon">em breve</strong></div>
-            <div class="stat-card"><span class="stat-label">Contas criadas (7 dias)</span><strong id="dash-new" class="soon">em breve</strong></div>
-            <div class="stat-card"><span class="stat-label">Digimon mais usado</span><strong id="dash-topmon" class="soon">em breve</strong></div>
+            <div class="stat-card"><span class="stat-ic">🔥</span><div class="stat-body"><span class="stat-label">Pico de online (hoje)</span><strong id="dash-peak" class="soon">em breve</strong></div></div>
+            <div class="stat-card"><span class="stat-ic">✨</span><div class="stat-body"><span class="stat-label">Contas criadas (7 dias)</span><strong id="dash-new" class="soon">em breve</strong></div></div>
+            <div class="stat-card"><span class="stat-ic">🦖</span><div class="stat-body"><span class="stat-label">Digimon mais usado</span><strong id="dash-topmon" class="soon">em breve</strong></div></div>
           </div>
         </div>
 
@@ -140,6 +145,7 @@
           <p class="section-sub">Seus tamers e Digimon parceiros.</p>
           <div id="chars-grid" class="char-grid">
             <div class="char-card is-empty">
+              <span class="empty-ic">🧩</span>
               <p>Seus personagens aparecem aqui quando o login do painel entrar no ar.</p>
             </div>
           </div>

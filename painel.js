@@ -57,11 +57,21 @@
     return s.includes("admin") || s.includes("gamemaster") || s === "1" || s === "2" || s === "3";
   }
 
+  function greetingFor(name) {
+    const h = new Date().getHours();
+    const part = h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    return part + (name ? ", " + name : "") + "!";
+  }
+
   function applyAccount(acc) {
     show(appView); hide(loginView);
     $("logout-link").hidden = false;
-    $("user-name").textContent = acc.username || "Jogador";
-    $("user-avatar").textContent = (acc.username || "?").charAt(0).toUpperCase();
+    const uname = acc.username || "Jogador";
+    const initial = (acc.username || "?").charAt(0).toUpperCase();
+    $("user-name").textContent = uname;
+    $("user-avatar").textContent = initial;
+    const heroAv = $("dash-hero-avatar"); if (heroAv) heroAv.textContent = initial;
+    const greet = $("dash-greeting"); if (greet) greet.textContent = greetingFor(acc.username && acc.username !== "Visitante" ? acc.username : "");
     $("conta-user").textContent = acc.username || "—";
     $("conta-email").textContent = acc.email || "—";
     const roleLabel = acc.accessLevel != null ? String(acc.accessLevel) : "Jogador";

@@ -4,6 +4,18 @@
   const api = (location.protocol === "http:" ? location.origin : (cfg.API_URL || "")).replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
 
+  // Mobile nav toggle
+  const navToggle = $("nav-toggle"), nav = $("nav");
+  if (navToggle && nav) {
+    navToggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    nav.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") { nav.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false"); }
+    });
+  }
+
   // Server status
   async function refreshStatus() {
     const dot = $("status-dot"), text = $("status-text");
@@ -23,7 +35,7 @@
   refreshStatus();
   setInterval(refreshStatus, 30000);
 
-  // Download / Discord links
+  // Download link
   if (cfg.DOWNLOAD_URL) {
     const b = $("download-btn");
     b.href = cfg.DOWNLOAD_URL;
@@ -34,13 +46,22 @@
   } else {
     $("download-btn").addEventListener("click", (e) => e.preventDefault());
   }
+
+  // Discord links (nav, how-to note, CTA section)
   if (cfg.DISCORD_URL) {
-    $("discord-link").href = cfg.DISCORD_URL;
-    $("discord-note").hidden = false;
+    const navDiscord = $("nav-discord");
+    if (navDiscord) { navDiscord.href = cfg.DISCORD_URL; navDiscord.hidden = false; }
+    const link = $("discord-link");
+    if (link) { link.href = cfg.DISCORD_URL; const note = $("discord-note"); if (note) note.hidden = false; }
+    const ctaBtn = $("discord-cta-btn");
+    if (ctaBtn) { ctaBtn.href = cfg.DISCORD_URL; ctaBtn.hidden = false; }
+    const ctaSoon = $("discord-cta-soon");
+    if (ctaSoon) ctaSoon.hidden = true;
   }
 
   // Registration
   const form = $("register-form"), msg = $("register-msg"), btn = $("register-btn");
+  if (!form) return;
   const show = (text, ok) => { msg.textContent = text; msg.className = "msg " + (ok ? "ok" : "err"); };
 
   form.addEventListener("submit", async (e) => {

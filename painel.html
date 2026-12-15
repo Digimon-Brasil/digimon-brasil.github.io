@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Jogador — Digimon Brasil</title>
+  <meta name="description" content="Painel do jogador do Digimon Brasil: sua conta, seus personagens e o status do servidor.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5a524'/%3E%3Ctext x='16' y='23' font-size='20' font-family='system-ui' font-weight='700' text-anchor='middle' fill='%231a1200'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="panel-body">
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        Digimon <span class="brand-accent">Brasil</span>
+      </a>
+      <nav>
+        <a href="index.html">Início</a>
+        <a id="logout-link" href="#" hidden>Sair</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <section id="login-view" class="panel" hidden>
+    <div class="wrap narrow">
+      <h2>Entrar no painel</h2>
+      <p class="section-sub">Use o mesmo usuário e senha da sua conta do jogo.</p>
+      <form id="login-form" novalidate>
+        <label>Usuário
+          <input name="username" autocomplete="username" required maxlength="16">
+        </label>
+        <label>Senha
+          <input name="password" type="password" autocomplete="current-password" required maxlength="16">
+        </label>
+        <button class="btn" type="submit" id="login-btn">Entrar</button>
+        <p class="msg" id="login-msg" role="status"></p>
+      </form>
+      <p class="note small">Ainda não tem conta? <a href="index.html#cadastro">Crie uma aqui</a>.</p>
+    </div>
+  </section>
+
+  <!-- Dashboard / app -->
+  <section id="app-view" class="panel" hidden>
+    <div class="wrap panel-layout">
+      <aside class="panel-nav">
+        <div class="user-chip">
+          <span class="avatar" id="user-avatar">?</span>
+          <div>
+            <strong id="user-name">—</strong>
+            <span class="role-tag" id="user-role">jogador</span>
+          </div>
+        </div>
+        <button class="pnav-item active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="pnav-item" data-tab="conta">👤 Minha conta</button>
+        <button class="pnav-item" data-tab="personagens">🧩 Personagens</button>
+        <button class="pnav-item admin-only" data-tab="contas" hidden>🗂️ Contas (admin)</button>
+        <button class="pnav-item admin-only" data-tab="loja" hidden>🛒 Loja (admin)</button>
+        <a class="pnav-item admin-only admin-link" id="admin-panel-link" href="#" hidden target="_blank" rel="noopener">⚙️ Painel Admin ↗</a>
+      </aside>
+
+      <div class="panel-content">
+        <!-- Dashboard -->
+        <div class="tab" data-tab="dashboard">
+          <h2>Dashboard</h2>
+          <p class="section-sub">Visão geral do servidor em tempo real.</p>
+          <div class="cards" id="dash-cards">
+            <div class="stat-card"><span class="stat-label">Servidor</span><strong id="dash-status">—</strong></div>
+            <div class="stat-card"><span class="stat-label">Jogadores online</span><strong id="dash-online">—</strong></div>
+            <div class="stat-card"><span class="stat-label">Total de contas</span><strong id="dash-accounts">—</strong></div>
+            <div class="stat-card"><span class="stat-label">Total de personagens</span><strong id="dash-tamers">—</strong></div>
+          </div>
+          <div class="cards" id="dash-extra">
+            <div class="stat-card"><span class="stat-label">Pico de online (hoje)</span><strong id="dash-peak" class="soon">em breve</strong></div>
+            <div class="stat-card"><span class="stat-label">Contas criadas (7 dias)</span><strong id="dash-new" class="soon">em breve</strong></div>
+            <div class="stat-card"><span class="stat-label">Digimon mais usado</span><strong id="dash-topmon" class="soon">em breve</strong></div>
+          </div>
+        </div>
+
+        <!-- Minha conta -->
+        <div class="tab" data-tab="conta" hidden>
+          <h2>Minha conta</h2>
+          <div class="info-grid" id="conta-info">
+            <div><span>Usuário</span><strong id="conta-user">—</strong></div>
+            <div><span>E-mail</span><strong id="conta-email">—</strong></div>
+            <div><span>Nível de acesso</span><strong id="conta-role">—</strong></div>
+            <div><span>Criada em</span><strong id="conta-created">—</strong></div>
+          </div>
+          <div class="soon-box">
+            <h3>Trocar senha</h3>
+            <p>Disponível quando o endpoint de conta estiver no ar (ver plano do painel).</p>
+          </div>
+        </div>
+
+        <!-- Personagens -->
+        <div class="tab" data-tab="personagens" hidden>
+          <h2>Meus personagens</h2>
+          <p class="section-sub">Seus tamers e Digimon parceiros.</p>
+          <div id="chars-list" class="soon-box">
+            <p>A lista de personagens aparece aqui quando o endpoint estiver no ar (ver plano do painel).</p>
+          </div>
+        </div>
+
+        <!-- Contas (admin) -->
+        <div class="tab" data-tab="contas" hidden>
+          <h2>Controle de contas <span class="pill">admin</span></h2>
+          <p class="section-sub">Buscar, ver e gerenciar contas de jogadores.</p>
+          <div class="soon-box">
+            <p>Reaproveita o que o Painel Admin já faz. No painel web depende dos endpoints de admin (ver plano).</p>
+          </div>
+        </div>
+
+        <!-- Loja (admin) -->
+        <div class="tab" data-tab="loja" hidden>
+          <h2>Loja do jogo <span class="pill">admin</span></h2>
+          <p class="section-sub">Adicionar, editar, excluir e ocultar itens da loja.</p>
+          <div class="soon-box">
+            <p>Precisa do modelo de dados da loja no servidor e dos endpoints de loja (ver plano). Primeiro passo: mapear a tabela da cash shop no banco DMOBR.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>

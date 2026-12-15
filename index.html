@@ -3,42 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Digimon Brasil</title>
-  <meta name="description" content="Digimon Brasil - servidor privado. Crie sua conta e jogue.">
+  <title>Digimon Brasil — Servidor privado de Digimon Masters Online</title>
+  <meta name="description" content="Digimon Brasil: servidor privado e gratuito de Digimon Masters Online, feito por fãs. Crie sua conta, baixe o cliente e entre no Mundo Digital.">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:title" content="Digimon Brasil">
+  <meta property="og:description" content="Servidor privado e gratuito de Digimon Masters Online, feito por fãs brasileiros.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5a524'/%3E%3Ctext x='16' y='23' font-size='20' font-family='system-ui' font-weight='700' text-anchor='middle' fill='%231a1200'%3ED%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-row">
-      <a class="brand" href="#">Digimon <span>Brasil</span></a>
-      <nav>
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        Digimon <span class="brand-accent">Brasil</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav">
         <a href="#cadastro">Cadastro</a>
         <a href="#download">Download</a>
         <a href="#como-jogar">Como jogar</a>
+        <a href="#regras">Regras</a>
+        <a href="#faq">FAQ</a>
+        <a href="painel.html">Painel</a>
+        <a class="nav-discord" id="nav-discord" href="#" hidden target="_blank" rel="noopener">Discord</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero">
-      <div class="wrap">
-        <h1>Seu parceiro digital está esperando.</h1>
-        <p class="lead">Servidor brasileiro, feito entre amigos. Crie sua conta, baixe o cliente e entre no mundo digital.</p>
-        <div class="status" id="status" aria-live="polite">
-          <span class="dot" id="status-dot"></span>
-          <span id="status-text">Verificando servidor…</span>
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <span class="badge">Servidor brasileiro • Gratuito • Feito por fãs</span>
+        <h1>Seu parceiro digital está <span class="hl">esperando</span>.</h1>
+        <p class="lead">Um servidor de Digimon Masters Online brasileiro, feito entre amigos. Crie sua conta, baixe o cliente e entre no Mundo Digital para treinar, evoluir e enfrentar os maiores Digimon.</p>
+
+        <div class="status-row">
+          <div class="status" id="status" aria-live="polite">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">Verificando servidor…</span>
+          </div>
+          <div class="stats">
+            <div><strong id="stat-accounts">–</strong><span>contas</span></div>
+            <div><strong id="stat-tamers">–</strong><span>tamers</span></div>
+          </div>
         </div>
-        <div class="stats">
-          <div><strong id="stat-accounts">–</strong><span>contas</span></div>
-          <div><strong id="stat-tamers">–</strong><span>tamers</span></div>
+
+        <div class="hero-cta">
+          <a class="btn" href="#cadastro">Criar conta grátis</a>
+          <a class="btn ghost" href="#como-jogar">Como começar</a>
         </div>
-        <a class="btn" href="#cadastro">Criar conta</a>
       </div>
     </section>
 
     <section id="cadastro" class="panel">
       <div class="wrap narrow">
         <h2>Criar conta</h2>
+        <p class="section-sub">Leva menos de um minuto. A mesma conta serve para entrar no jogo.</p>
         <form id="register-form" novalidate>
           <label>Usuário
             <input name="username" autocomplete="username" required minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}">
@@ -46,6 +71,7 @@
           </label>
           <label>E-mail
             <input name="email" type="email" autocomplete="email" required maxlength="200">
+            <small>Usado só para recuperar a conta. Não divulgamos.</small>
           </label>
           <label>Senha
             <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="16">
@@ -62,30 +88,89 @@
 
     <section id="download" class="panel alt">
       <div class="wrap narrow">
-        <h2>Download</h2>
-        <p>Cliente completo para Windows (cerca de 24 GB).</p>
+        <h2>Download do cliente</h2>
+        <p class="section-sub">Cliente completo para Windows, cerca de 24 GB. Baixe uma vez e jogue sempre.</p>
         <a class="btn" id="download-btn" href="#" aria-disabled="true">Link em breve</a>
+        <p class="note small">Requisitos: Windows 10/11 64-bit, ~30 GB livres e uma conexão estável para o primeiro download.</p>
       </div>
     </section>
 
     <section id="como-jogar" class="panel">
       <div class="wrap narrow">
         <h2>Como jogar</h2>
+        <p class="section-sub">Cinco passos do zero até o Mundo Digital.</p>
         <ol class="steps">
-          <li>Crie sua conta acima.</li>
-          <li>Baixe e extraia o cliente em uma pasta sem acento, por exemplo <code>C:\Games\Digimon Brasil</code>.</li>
-          <li>Instale o <code>vcredist_x86.exe</code> que vem na pasta (só na primeira vez).</li>
-          <li>Abra o <code>DigimonBrasil.exe</code> e entre com o usuário e a senha que você criou.</li>
-          <li>No primeiro login o jogo pede uma senha secundária: escolha e guarde.</li>
+          <li><strong>Crie sua conta</strong> no formulário acima.</li>
+          <li><strong>Baixe e extraia</strong> o cliente numa pasta sem acento, por exemplo <code>C:\Games\Digimon Brasil</code>.</li>
+          <li><strong>Instale o <code>vcredist_x86.exe</code></strong> que vem na pasta (só na primeira vez).</li>
+          <li><strong>Abra o launcher</strong> e entre com o usuário e a senha que você criou.</li>
+          <li><strong>Defina a senha secundária</strong> no primeiro login — escolha e guarde bem.</li>
         </ol>
-        <p class="note" id="discord-note" hidden>Dúvidas? Entre no nosso <a id="discord-link" href="#" target="_blank" rel="noopener">Discord</a>.</p>
+        <p class="note" id="discord-note" hidden>Travou em algum passo? Entre no nosso <a id="discord-link" href="#" target="_blank" rel="noopener">Discord</a> que a gente ajuda.</p>
+      </div>
+    </section>
+
+    <section id="regras" class="panel alt">
+      <div class="wrap narrow">
+        <h2>Regras</h2>
+        <p class="section-sub">Poucas, simples e pra todo mundo se divertir.</p>
+        <ul class="rules">
+          <li>Respeite os outros jogadores e a staff. Nada de ofensas, racismo ou assédio.</li>
+          <li>Proibido usar cheats, bots, programas de terceiros ou explorar bugs. Achou um bug? Reporte no Discord.</li>
+          <li>Uma conta por pessoa para eventos. Vender ou trocar contas por dinheiro real é por sua conta e risco.</li>
+          <li>Não faça spam, propaganda de outros servidores nem divulgue links suspeitos no chat.</li>
+          <li>A staff nunca pede sua senha. Nunca compartilhe sua senha com ninguém.</li>
+        </ul>
+        <p class="note small">Quebrar as regras pode levar a suspensão ou banimento, a critério da staff.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="panel">
+      <div class="wrap narrow">
+        <h2>Perguntas frequentes</h2>
+        <div class="faq">
+          <details>
+            <summary>O servidor é de graça?</summary>
+            <p>Sim. É um projeto de fãs, sem fins lucrativos. Você não precisa pagar nada para jogar.</p>
+          </details>
+          <details>
+            <summary>Posso usar meu personagem do jogo oficial?</summary>
+            <p>Não. É um servidor independente, com banco de dados próprio. Você começa um novo personagem aqui.</p>
+          </details>
+          <details>
+            <summary>Esqueci minha senha. E agora?</summary>
+            <p>Entre em contato com a staff pelo Discord com o usuário e o e-mail que você cadastrou para a gente te ajudar.</p>
+          </details>
+          <details>
+            <summary>Dá para jogar no Mac ou no Linux?</summary>
+            <p>Oficialmente só Windows. No Linux algumas pessoas conseguem rodar via Wine/Proton, mas não damos suporte a isso.</p>
+          </details>
+          <details>
+            <summary>Meu antivírus acusou o launcher. É vírus?</summary>
+            <p>Não. Launchers de jogos que injetam o cliente costumam gerar alarme falso. Adicione a pasta do jogo às exceções do antivírus.</p>
+          </details>
+          <details>
+            <summary>Quantas pessoas jogam?</summary>
+            <p>Dá para ver o número de contas e tamers ao vivo no topo desta página. O projeto está começando entre amigos.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="discord-cta" class="panel alt cta">
+      <div class="wrap narrow center">
+        <h2>Entre na comunidade</h2>
+        <p class="section-sub">Novidades, suporte, eventos e papo com outros tamers acontecem no nosso Discord.</p>
+        <a class="btn discord-btn" id="discord-cta-btn" href="#" hidden target="_blank" rel="noopener">Entrar no Discord</a>
+        <p class="note small" id="discord-cta-soon">Link do Discord em breve.</p>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap">
-      <p>Digimon Brasil é um projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. Marcas pertencem aos seus respectivos donos.</p>
+      <p class="foot-brand">Digimon <span class="brand-accent">Brasil</span></p>
+      <p>Digimon Brasil é um projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. "Digimon", "Digimon Masters" e marcas relacionadas pertencem aos seus respectivos donos.</p>
     </div>
   </footer>
 

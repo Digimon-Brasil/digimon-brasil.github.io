@@ -1,4 +1,7 @@
 {
   "maintenance": false,
-  "logo_url": "https://raw.githubusercontent.com/digimon-brasil/digimon-brasil.github.io/main/assets/logo-digital-brazukas.png"
+  "min_version": "0.1.0",
+  "site_url": "https://digimon-brasil.github.io",
+  "news_url": "https://digimon-brasil.github.io/#novidades",
+  "discord_url": "https://discord.gg/WRRxxFGM3K"
 }

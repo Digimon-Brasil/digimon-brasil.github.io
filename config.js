@@ -1,4 +1,4 @@
-// Configuração do site Digital Masters World.
+// Configuração do site Digital Brazukas.
 // API_URL: endereço da API de cadastro/painel (DigimonBrasil.RegisterApi, porta 5080).
 //   - Testando no PC do servidor: http://localhost:5080
 //   - Na VPS: use HTTPS, ex.: https://api.seudominio.com (o GitHub Pages é https e bloqueia API http que não seja localhost)

@@ -238,6 +238,46 @@
     location.reload();
   });
 
+  // ---- Telas de gestão (Contas / Loja) ------------------------------------
+  // SÓ FRONT por enquanto. O contrato dos endpoints de admin ainda está sendo
+  // desenhado pela auditoria (login forte / 2FA / separação leitura-escrita).
+  // Toda a parte de "ligar no servidor" fica concentrada nas funções abaixo,
+  // marcadas com TODO(contrato), pra ligar sem mexer no resto quando sair.
+  function initAdminScreens() {
+    const degrade = (id, msg) => { const el = $(id); if (el) el.textContent = msg; };
+
+    // Loja: mostrar/esconder o formulário de adicionar/editar
+    const lojaForm = $("loja-form"), lojaAdd = $("loja-add"), lojaCancel = $("loja-cancel");
+    function openLojaForm(item) {
+      if (!lojaForm) return;
+      lojaForm.reset();
+      lojaForm.elements.Id.value = item && item.Id ? item.Id : "";
+      if (item) { for (const k in item) { if (lojaForm.elements[k] != null && k !== "Activated") lojaForm.elements[k].value = item[k]; }
+        if (lojaForm.elements.Activated) lojaForm.elements.Activated.checked = !!item.Activated; }
+      $("loja-msg").textContent = "";
+      lojaForm.hidden = false;
+      lojaForm.querySelector("input[name=ItemName]").focus();
+    }
+    if (lojaAdd) lojaAdd.addEventListener("click", () => openLojaForm(null));
+    if (lojaCancel) lojaCancel.addEventListener("click", () => { lojaForm.hidden = true; });
+    if (lojaForm) lojaForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // TODO(contrato): POST/PUT no endpoint de loja quando a auditoria definir.
+      $("loja-msg").textContent = "Salvar ainda indisponível — aguardando os endpoints de loja (auditoria).";
+      $("loja-msg").className = "msg err";
+    });
+
+    // Busca / recarregar: por ora só reforçam o estado de "precisa do servidor".
+    // TODO(contrato): carregar do endpoint de listagem (com busca/paginação).
+    const contasReload = $("contas-reload");
+    if (contasReload) contasReload.addEventListener("click", () =>
+      degrade("contas-state", "Sem conexão com os endpoints de admin ainda — a auditoria está definindo o acesso seguro."));
+    const lojaSearch = $("loja-search");
+    if (lojaSearch) lojaSearch.addEventListener("input", () =>
+      degrade("loja-state", "A busca fica ativa quando os itens forem carregados do servidor."));
+  }
+  initAdminScreens();
+
   // ---- Boot: try existing session, else show login ----
   async function boot() {
     if (token()) {

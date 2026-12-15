@@ -128,17 +128,94 @@
         <div class="tab" data-tab="contas" hidden>
           <h2>Controle de contas <span class="pill">admin</span></h2>
           <p class="section-sub">Buscar, ver e gerenciar contas de jogadores.</p>
-          <div class="soon-box">
-            <p>Reaproveita o que o Painel Admin já faz. No painel web depende dos endpoints de admin (ver plano).</p>
+
+          <div class="admin-toolbar">
+            <input id="contas-search" class="toolbar-input" type="search" placeholder="Buscar por usuário ou e-mail…" autocomplete="off">
+            <button id="contas-reload" class="btn ghost-btn" type="button">Atualizar</button>
           </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Usuário</th>
+                  <th>E-mail</th>
+                  <th>Nível</th>
+                  <th>Criada em</th>
+                  <th>Últ. conexão</th>
+                  <th>Status</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="contas-tbody">
+                <tr class="table-state"><td colspan="7" id="contas-state">Conecte ao servidor para carregar as contas. As ações ficam ativas quando os endpoints de admin forem liberados pela auditoria.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note small">Ações previstas por conta: ver detalhes, banir/desbanir, resetar senha, mudar nível. Toda escrita passa pelo gating de segurança da auditoria.</p>
         </div>
 
         <!-- Loja (admin) -->
         <div class="tab" data-tab="loja" hidden>
           <h2>Loja do jogo <span class="pill">admin</span></h2>
-          <p class="section-sub">Adicionar, editar, excluir e ocultar itens da loja.</p>
-          <div class="soon-box">
-            <p>Mapeado no banco: tabela <code>Asset.CashShop</code> (Item_Id, Quanty, Price, Activated=visível/oculto, ItemName, CashShopId=categoria). Add/editar/excluir/ocultar quando os endpoints de loja estiverem no ar (ver plano).</p>
+          <p class="section-sub">Adicionar, editar, excluir e ocultar itens da loja (tabela <code>Asset.CashShop</code>).</p>
+
+          <div class="admin-toolbar">
+            <input id="loja-search" class="toolbar-input" type="search" placeholder="Buscar por nome ou Item_Id…" autocomplete="off">
+            <select id="loja-cat" class="toolbar-input toolbar-select" aria-label="Categoria">
+              <option value="">Todas as categorias</option>
+            </select>
+            <button id="loja-add" class="btn" type="button">+ Adicionar item</button>
+          </div>
+
+          <!-- Formulário de adicionar/editar (escondido até clicar) -->
+          <form id="loja-form" class="card-form" hidden>
+            <input type="hidden" name="Id" value="">
+            <div class="form-grid">
+              <label>Nome do item
+                <input name="ItemName" type="text" maxlength="120" placeholder="Ex.: Pacote de XP 7 dias" required>
+              </label>
+              <label>Item_Id
+                <input name="Item_Id" type="number" inputmode="numeric" placeholder="ID do item no jogo" required>
+              </label>
+              <label>Categoria (CashShopId)
+                <input name="CashShopId" type="number" inputmode="numeric" placeholder="ID da categoria">
+              </label>
+              <label>Quantidade
+                <input name="Quanty" type="number" inputmode="numeric" min="1" value="1">
+              </label>
+              <label>Preço (cash)
+                <input name="Price" type="number" inputmode="numeric" min="0" placeholder="0">
+              </label>
+              <label class="check-row">
+                <input name="Activated" type="checkbox" checked>
+                Visível na loja
+              </label>
+            </div>
+            <div class="smtp-actions">
+              <button type="submit" class="btn form-btn">Salvar item</button>
+              <button type="button" id="loja-cancel" class="btn ghost-btn">Cancelar</button>
+            </div>
+            <p class="msg" id="loja-msg" role="status"></p>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Item_Id</th>
+                  <th>Categoria</th>
+                  <th>Qtd</th>
+                  <th>Preço</th>
+                  <th>Visível</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="loja-tbody">
+                <tr class="table-state"><td colspan="7" id="loja-state">Conecte ao servidor para carregar os itens da loja. Adicionar/editar/ocultar/excluir ficam ativos quando os endpoints de loja forem liberados.</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 

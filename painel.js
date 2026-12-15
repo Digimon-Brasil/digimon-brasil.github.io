@@ -63,17 +63,56 @@
     return part + (name ? ", " + name : "") + "!";
   }
 
-  // Avatar temático: um Digimon por perfil (determinístico pelo nome; visitante = Garurumon)
-  const DIGIMON_AVATARS = ["/assets/digimon-agumon.png", "/assets/digimon-wargreymon.png", "/assets/digimon-garurumon.png"];
-  function avatarFor(name) {
-    if (!name || name === "Visitante") return "/assets/digimon-garurumon.png";
+  // Avatar temático: o jogador escolhe um Digimon; a escolha fica salva no
+  // navegador (localStorage) por usuário. Sem escolha, usa um padrão
+  // determinístico pelo nome (visitante = Garurumon).
+  const DIGIMON = [
+    { key: "agumon", name: "Agumon", src: "/assets/digimon-agumon.png" },
+    { key: "wargreymon", name: "WarGreymon", src: "/assets/digimon-wargreymon.png" },
+    { key: "garurumon", name: "Garurumon", src: "/assets/digimon-garurumon.png" }
+  ];
+  function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* modo privado */ } }
+  function avatarStoreKey(name) { return "dmb_avatar:" + (name || "Visitante"); }
+  function defaultKey(name) {
+    if (!name || name === "Visitante") return "garurumon";
     let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-    return DIGIMON_AVATARS[h % DIGIMON_AVATARS.length];
+    return DIGIMON[h % DIGIMON.length].key;
   }
+  function chosenKey(name) {
+    const k = lsGet(avatarStoreKey(name));
+    return DIGIMON.some((d) => d.key === k) ? k : null;
+  }
+  function currentKey(name) { return chosenKey(name) || defaultKey(name); }
+  function srcForKey(k) { return (DIGIMON.find((d) => d.key === k) || DIGIMON[0]).src; }
   function applyAvatar(el, name) {
     if (!el) return;
-    el.style.backgroundImage = "url('" + avatarFor(name) + "')";
+    el.style.backgroundImage = "url('" + srcForKey(currentKey(name)) + "')";
     el.classList.add("has-img");
+  }
+  function renderAvatarPicker(name) {
+    const box = $("avatar-options");
+    if (!box) return;
+    box.innerHTML = "";
+    const cur = currentKey(name);
+    DIGIMON.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "avatar-opt" + (d.key === cur ? " selected" : "");
+      const img = document.createElement("img");
+      img.src = d.src; img.alt = d.name; img.loading = "lazy";
+      const label = document.createElement("span");
+      label.textContent = d.name;
+      btn.append(img, label);
+      btn.addEventListener("click", () => {
+        lsSet(avatarStoreKey(name), d.key);
+        applyAvatar($("user-avatar"), name);
+        applyAvatar($("dash-hero-avatar"), name);
+        box.querySelectorAll(".avatar-opt").forEach((o) => o.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+      box.appendChild(btn);
+    });
   }
 
   function applyAccount(acc) {
@@ -87,6 +126,7 @@
     const greet = $("dash-greeting"); if (greet) greet.textContent = greetingFor(acc.username && acc.username !== "Visitante" ? acc.username : "");
     applyAvatar($("user-avatar"), acc.username);
     applyAvatar($("dash-hero-avatar"), acc.username);
+    renderAvatarPicker(acc.username);
     $("conta-user").textContent = acc.username || "—";
     $("conta-email").textContent = acc.email || "—";
     const roleLabel = acc.accessLevel != null ? String(acc.accessLevel) : "Jogador";

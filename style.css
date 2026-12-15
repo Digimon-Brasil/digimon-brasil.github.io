@@ -142,6 +142,13 @@ code { background: #0d1730; border: 1px solid var(--line); border-radius: 6px; p
 .user-chip strong { display: block; }
 .avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, var(--accent-2), var(--accent)); color: #04142b; font-weight: 800; font-size: 1.15rem; box-shadow: 0 0 0 3px rgba(33,231,247,.14); background-size: cover; background-position: center; overflow: hidden; }
 .avatar.has-img, .dash-hero-avatar.has-img { color: transparent; }
+/* Avatar picker (Minha conta) */
+.avatar-options { display: flex; flex-wrap: wrap; gap: 16px; }
+.avatar-opt { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; background: none; border: 0; cursor: pointer; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 600; }
+.avatar-opt img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); transition: border-color .12s ease, transform .12s ease, box-shadow .12s ease; }
+.avatar-opt:hover img { transform: translateY(-2px); border-color: var(--accent-2); }
+.avatar-opt.selected { color: var(--text); }
+.avatar-opt.selected img { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,122,23,.25); }
 .role-tag { color: var(--muted); font-size: .8rem; }
 .pnav-item { position: relative; display: block; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 11px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; transition: background .12s ease, color .12s ease; }
 .pnav-item:hover { background: var(--card); color: var(--text); }

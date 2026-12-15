@@ -56,9 +56,21 @@
         <button class="pnav-item active" data-tab="dashboard">📊 Dashboard</button>
         <button class="pnav-item" data-tab="conta">👤 Minha conta</button>
         <button class="pnav-item" data-tab="personagens">🧩 Personagens</button>
-        <button class="pnav-item admin-only" data-tab="contas" hidden>🗂️ Contas (admin)</button>
-        <button class="pnav-item admin-only" data-tab="loja" hidden>🛒 Loja (admin)</button>
-        <a class="pnav-item admin-only admin-link" id="admin-panel-link" href="#" hidden target="_blank" rel="noopener">⚙️ Painel Admin ↗</a>
+
+        <div class="pnav-group admin-only" hidden>Administração</div>
+        <button class="pnav-item admin-only" data-tab="contas" hidden>🗂️ Contas</button>
+        <button class="pnav-item admin-only" data-tab="loja" hidden>🛒 Loja</button>
+
+        <div class="pnav-group admin-only" hidden>Website</div>
+        <button class="pnav-item admin-only" data-tab="config" hidden>⚙️ Configurações</button>
+        <button class="pnav-item admin-only" data-tab="api" hidden>🔌 API</button>
+
+        <div class="pnav-group admin-only" hidden>Financeiro</div>
+        <button class="pnav-item admin-only" data-tab="gateways" hidden>💳 Gateways</button>
+        <button class="pnav-item admin-only" data-tab="pedidos" hidden>📦 Pedidos</button>
+        <button class="pnav-item admin-only" data-tab="caixa" hidden>📈 Fluxo de caixa</button>
+
+        <a class="pnav-item admin-only admin-link" id="admin-panel-link" href="#" hidden target="_blank" rel="noopener">🧰 Painel Admin ↗</a>
       </aside>
 
       <div class="panel-content">
@@ -68,7 +80,7 @@
           <p class="section-sub">Visão geral do servidor em tempo real.</p>
           <div class="cards" id="dash-cards">
             <div class="stat-card"><span class="stat-label">Servidor</span><strong id="dash-status">—</strong></div>
-            <div class="stat-card"><span class="stat-label">Jogadores online</span><strong id="dash-online">—</strong></div>
+            <div class="stat-card"><span class="stat-label" id="dash-online-label">Jogadores online</span><strong id="dash-online">—</strong></div>
             <div class="stat-card"><span class="stat-label">Total de contas</span><strong id="dash-accounts">—</strong></div>
             <div class="stat-card"><span class="stat-label">Total de personagens</span><strong id="dash-tamers">—</strong></div>
           </div>
@@ -117,7 +129,81 @@
           <h2>Loja do jogo <span class="pill">admin</span></h2>
           <p class="section-sub">Adicionar, editar, excluir e ocultar itens da loja.</p>
           <div class="soon-box">
-            <p>Precisa do modelo de dados da loja no servidor e dos endpoints de loja (ver plano). Primeiro passo: mapear a tabela da cash shop no banco DMOBR.</p>
+            <p>Mapeado no banco: tabela <code>Asset.CashShop</code> (Item_Id, Quanty, Price, Activated=visível/oculto, ItemName, CashShopId=categoria). Add/editar/excluir/ocultar quando os endpoints de loja estiverem no ar (ver plano).</p>
+          </div>
+        </div>
+
+        <!-- Website > Configurações (admin) -->
+        <div class="tab" data-tab="config" hidden>
+          <h2>Configurações do site <span class="pill">admin</span></h2>
+          <p class="section-sub">Mude os ajustes do site sem editar arquivo na mão. Salvar grava no servidor e o site passa a ler de lá.</p>
+          <form id="config-form">
+            <label>Convite do Discord
+              <input name="DISCORD_URL" type="url" placeholder="https://discord.gg/...">
+            </label>
+            <label>Link de download do cliente
+              <input name="DOWNLOAD_URL" type="url" placeholder="https://...">
+            </label>
+            <label>Endereço da API (para a VPS)
+              <input name="API_URL" type="url" placeholder="https://api.seudominio.com">
+            </label>
+            <label>URL do Painel Admin (staff)
+              <input name="ADMIN_PANEL_URL" type="url" placeholder="http://127.0.0.1:41001">
+            </label>
+            <label>Aviso no topo do site (MOTD)
+              <input name="MOTD" type="text" maxlength="160" placeholder="Opcional: manutenção, evento, etc.">
+            </label>
+            <label class="check"><input name="MAINTENANCE" type="checkbox"> Modo manutenção (mostra aviso no site)</label>
+            <button class="btn" type="submit" id="config-save">Salvar configurações</button>
+            <p class="msg" id="config-msg" role="status"></p>
+          </form>
+          <p class="note small">Enquanto o endpoint <code>/api/admin/settings</code> não existir, isto mostra os valores atuais do <code>config.js</code> e o salvar fica desativado.</p>
+        </div>
+
+        <!-- API (admin) -->
+        <div class="tab" data-tab="api" hidden>
+          <h2>API <span class="pill">admin</span></h2>
+          <p class="section-sub">Saúde e integração da API do servidor.</p>
+          <div class="info-grid">
+            <div><span>Endereço em uso</span><strong id="api-base">—</strong></div>
+            <div><span>Status</span><strong id="api-health">—</strong></div>
+          </div>
+          <button class="btn ghost" id="api-test">Testar conexão</button>
+          <div class="soon-box" style="margin-top:20px">
+            <h3>Chaves e integrações</h3>
+            <p>Geração/revogação de chaves de API e tokens de integração entram quando o endpoint de admin de API estiver no ar (ver plano). Nenhum segredo fica no site.</p>
+          </div>
+        </div>
+
+        <!-- Financeiro: Gateways (admin) -->
+        <div class="tab" data-tab="gateways" hidden>
+          <h2>Gateways de pagamento <span class="pill">admin</span></h2>
+          <p class="section-sub">Meios de pagamento de doações/premium (Pix, Mercado Pago, PayPal…).</p>
+          <div class="soon-box">
+            <p>Cadastro e ativação de gateways quando o módulo financeiro estiver no ar (ver plano). <strong>As chaves/segredos de gateway ficam só no servidor, nunca no site.</strong> O painel só liga/desliga e mostra status.</p>
+          </div>
+        </div>
+
+        <!-- Financeiro: Pedidos (admin) -->
+        <div class="tab" data-tab="pedidos" hidden>
+          <h2>Pedidos <span class="pill">admin</span></h2>
+          <p class="section-sub">Compras/doações: status (pago, pendente, estornado) e entrega do item/premium.</p>
+          <div class="soon-box">
+            <p>Lista e detalhe de pedidos quando o endpoint <code>/api/admin/orders</code> existir (ver plano). Ligado à loja (<code>Asset.CashShop</code>) e ao crédito de premium/silk na conta.</p>
+          </div>
+        </div>
+
+        <!-- Financeiro: Fluxo de caixa (admin) -->
+        <div class="tab" data-tab="caixa" hidden>
+          <h2>Fluxo de caixa <span class="pill">admin</span></h2>
+          <p class="section-sub">Entradas por período, por gateway e por item.</p>
+          <div class="cards">
+            <div class="stat-card"><span class="stat-label">Entradas (mês)</span><strong class="soon">em breve</strong></div>
+            <div class="stat-card"><span class="stat-label">Pedidos pagos (mês)</span><strong class="soon">em breve</strong></div>
+            <div class="stat-card"><span class="stat-label">Ticket médio</span><strong class="soon">em breve</strong></div>
+          </div>
+          <div class="soon-box">
+            <p>Relatórios consolidados quando o endpoint financeiro estiver no ar (ver plano).</p>
           </div>
         </div>
       </div>

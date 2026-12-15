@@ -30,9 +30,20 @@
       $("dash-status").className = s.online ? "ok-text" : "bad-text";
       $("dash-accounts").textContent = s.accounts ?? "—";
       $("dash-tamers").textContent = s.tamers ?? "—";
-      // online players: only if the API starts reporting it
-      $("dash-online").textContent = (s.online_players ?? s.onlinePlayers) != null
-        ? (s.online_players ?? s.onlinePlayers) : "—";
+      // Live online count if the API ever reports it; otherwise an approximate
+      // "active in 24h" number (from Account.LastConnection), clearly labelled.
+      const live = s.online_players ?? s.onlinePlayers;
+      const approx = s.active24h ?? s.active_24h;
+      if (live != null) {
+        $("dash-online-label").textContent = "Jogadores online";
+        $("dash-online").textContent = live;
+      } else if (approx != null) {
+        $("dash-online-label").textContent = "Ativos (24h)";
+        $("dash-online").textContent = approx;
+      } else {
+        $("dash-online-label").textContent = "Jogadores online";
+        $("dash-online").textContent = "—";
+      }
     } catch {
       $("dash-status").textContent = "Inacessível";
       $("dash-status").className = "bad-text";
@@ -62,6 +73,7 @@
       document.querySelectorAll(".admin-only").forEach((el) => (el.hidden = false));
       const link = $("admin-panel-link");
       if (cfg.ADMIN_PANEL_URL) link.href = cfg.ADMIN_PANEL_URL;
+      initAdminTools();
     }
     refreshDashboard();
     setInterval(refreshDashboard, 30000);
@@ -72,6 +84,62 @@
     applyAccount({ username: "Visitante", email: "—", accessLevel: "Jogador", createdAt: null });
     $("logout-link").hidden = true;
     $("user-role").textContent = "visitante";
+  }
+
+  // ---- Admin tools (Website > Configurações, API) ----
+  let adminToolsReady = false;
+  function initAdminTools() {
+    if (adminToolsReady) return;
+    adminToolsReady = true;
+
+    // Prefill the settings form with the current config.js values.
+    const cfgForm = $("config-form");
+    if (cfgForm) {
+      ["DISCORD_URL", "DOWNLOAD_URL", "API_URL", "ADMIN_PANEL_URL"].forEach((k) => {
+        const f = cfgForm.elements[k];
+        if (f && cfg[k]) f.value = cfg[k];
+      });
+      const cfgMsg = $("config-msg");
+      cfgForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(cfgForm));
+        payload.MAINTENANCE = cfgForm.elements.MAINTENANCE.checked;
+        cfgMsg.textContent = "Salvando…"; cfgMsg.className = "msg ok";
+        try {
+          const r = await fetch(api + "/api/admin/settings", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
+            body: JSON.stringify(payload)
+          });
+          if (r.status === 404 || r.status === 501) {
+            cfgMsg.textContent = "Salvar ainda indisponível (falta o endpoint /api/admin/settings).";
+            cfgMsg.className = "msg err";
+          } else if (r.ok) {
+            cfgMsg.textContent = "Configurações salvas."; cfgMsg.className = "msg ok";
+          } else {
+            cfgMsg.textContent = "Não foi possível salvar."; cfgMsg.className = "msg err";
+          }
+        } catch {
+          cfgMsg.textContent = "Sem conexão com o servidor."; cfgMsg.className = "msg err";
+        }
+      });
+    }
+
+    // API tab
+    const apiBase = $("api-base");
+    if (apiBase) apiBase.textContent = api || "(mesma origem)";
+    const apiTest = $("api-test");
+    if (apiTest) {
+      apiTest.addEventListener("click", async () => {
+        const h = $("api-health");
+        h.textContent = "Testando…"; h.className = "";
+        try {
+          const r = await fetch(api + "/api/status", { cache: "no-store" });
+          if (r.ok) { h.textContent = "OK (" + r.status + ")"; h.className = "ok-text"; }
+          else { h.textContent = "Erro " + r.status; h.className = "bad-text"; }
+        } catch { h.textContent = "Inacessível"; h.className = "bad-text"; }
+      });
+    }
   }
 
   // ---- Login ----

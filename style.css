@@ -140,6 +140,9 @@ code { background: #0d1730; border: 1px solid var(--line); border-radius: 6px; p
 .pnav-item:hover { background: var(--card); color: var(--text); }
 .pnav-item.active { background: var(--card); color: var(--text); border-color: var(--line); }
 .admin-link { color: var(--accent); }
+.pnav-group { margin: 14px 0 4px; padding: 0 14px; font-size: .72rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); opacity: .7; }
+label.check { display: flex; flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
+label.check input { width: auto; }
 
 .panel-content { min-height: 400px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px; }

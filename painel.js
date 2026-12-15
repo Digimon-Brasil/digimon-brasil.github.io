@@ -63,6 +63,19 @@
     return part + (name ? ", " + name : "") + "!";
   }
 
+  // Avatar temático: um Digimon por perfil (determinístico pelo nome; visitante = Garurumon)
+  const DIGIMON_AVATARS = ["/assets/digimon-agumon.jpg", "/assets/digimon-wargreymon.jpg", "/assets/digimon-garurumon.jpg"];
+  function avatarFor(name) {
+    if (!name || name === "Visitante") return "/assets/digimon-garurumon.jpg";
+    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return DIGIMON_AVATARS[h % DIGIMON_AVATARS.length];
+  }
+  function applyAvatar(el, name) {
+    if (!el) return;
+    el.style.backgroundImage = "url('" + avatarFor(name) + "')";
+    el.classList.add("has-img");
+  }
+
   function applyAccount(acc) {
     show(appView); hide(loginView);
     $("logout-link").hidden = false;
@@ -72,6 +85,8 @@
     $("user-avatar").textContent = initial;
     const heroAv = $("dash-hero-avatar"); if (heroAv) heroAv.textContent = initial;
     const greet = $("dash-greeting"); if (greet) greet.textContent = greetingFor(acc.username && acc.username !== "Visitante" ? acc.username : "");
+    applyAvatar($("user-avatar"), acc.username);
+    applyAvatar($("dash-hero-avatar"), acc.username);
     $("conta-user").textContent = acc.username || "—";
     $("conta-email").textContent = acc.email || "—";
     const roleLabel = acc.accessLevel != null ? String(acc.accessLevel) : "Jogador";

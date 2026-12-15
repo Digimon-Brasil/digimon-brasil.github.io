@@ -125,10 +125,12 @@ code { background: #0d1730; border: 1px solid var(--line); border-radius: 6px; p
 .foot-brand { font-weight: 800; font-size: 1.05rem; color: var(--text); margin: 0 0 8px; }
 
 /* ===== Player panel (painel.html) ===== */
-.panel-body { background:
-  radial-gradient(1100px 520px at 88% -8%, rgba(33,231,247,.07), transparent 60%),
-  radial-gradient(900px 480px at -5% 0%, rgba(255,122,23,.06), transparent 58%),
-  var(--bg); }
+.panel-body { background: var(--bg); }
+/* Themed Digital World backdrop behind the app view (login has its own) */
+.panel-body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url("/assets/hero-digital-world.png") center top/cover no-repeat; opacity: .26; }
+.panel-body::after { content: ""; position: fixed; inset: 0; z-index: -1; background:
+  radial-gradient(1100px 520px at 88% -8%, rgba(33,231,247,.10), transparent 60%),
+  linear-gradient(180deg, rgba(2,15,38,.84), rgba(2,15,38,.95)); }
 .ok-text { color: var(--ok); }
 .bad-text { color: var(--bad); }
 .soon { color: var(--muted); font-size: 1rem; font-weight: 600; }
@@ -138,7 +140,8 @@ code { background: #0d1730; border: 1px solid var(--line); border-radius: 6px; p
 .panel-nav { display: grid; gap: 4px; position: sticky; top: 84px; }
 .user-chip { display: flex; align-items: center; gap: 12px; padding: 14px; margin-bottom: 10px; background: linear-gradient(160deg, var(--card), #04142b); border: 1px solid var(--line); border-radius: 12px; }
 .user-chip strong { display: block; }
-.avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(145deg, var(--accent-2), var(--accent)); color: #04142b; font-weight: 800; font-size: 1.15rem; box-shadow: 0 0 0 3px rgba(33,231,247,.14); }
+.avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, var(--accent-2), var(--accent)); color: #04142b; font-weight: 800; font-size: 1.15rem; box-shadow: 0 0 0 3px rgba(33,231,247,.14); background-size: cover; background-position: center; overflow: hidden; }
+.avatar.has-img, .dash-hero-avatar.has-img { color: transparent; }
 .role-tag { color: var(--muted); font-size: .8rem; }
 .pnav-item { position: relative; display: block; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 11px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; transition: background .12s ease, color .12s ease; }
 .pnav-item:hover { background: var(--card); color: var(--text); }
@@ -147,7 +150,7 @@ code { background: #0d1730; border: 1px solid var(--line); border-radius: 6px; p
 
 /* Dashboard welcome header */
 .dash-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.dash-hero-avatar { flex: 0 0 auto; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(145deg, var(--accent-2), var(--accent)); color: #04142b; font-weight: 800; font-size: 1.6rem; box-shadow: 0 8px 24px rgba(33,231,247,.22); }
+.dash-hero-avatar { flex: 0 0 auto; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(145deg, var(--accent-2), var(--accent)); color: #04142b; font-weight: 800; font-size: 1.6rem; box-shadow: 0 8px 24px rgba(33,231,247,.22); background-size: cover; background-position: center; overflow: hidden; border: 2px solid rgba(33,231,247,.35); }
 .dash-hero-text { min-width: 0; }
 .dash-hero-text h2 { margin: 0; }
 .dash-hero-text .section-sub { margin: 2px 0 0; }

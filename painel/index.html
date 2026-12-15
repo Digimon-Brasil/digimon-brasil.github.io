@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/favicon-digital-brazukas.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body class="panel-body">
   <header class="top">
     <div class="wrap top-row">
-      <a class="brand" href="index.html">
-        <img class="brand-logo" src="assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
       </a>
       <nav>
-        <a href="index.html">Início</a>
+        <a href="/">Início</a>
         <a id="logout-link" href="#" hidden>Sair</a>
       </nav>
     </div>
@@ -41,9 +41,9 @@
         <p class="msg" id="login-msg" role="status"></p>
       </form>
       <p class="note small login-links">
-        <a href="recuperar.html">Esqueci minha senha</a>
+        <a href="/recuperar">Esqueci minha senha</a>
         <span aria-hidden="true">·</span>
-        <a href="cadastro.html">Criar uma conta</a>
+        <a href="/cadastro">Criar uma conta</a>
       </p>
     </div>
   </section>
@@ -309,7 +309,7 @@
         <!-- Website > Downloads (admin) -->
         <div class="tab" data-tab="downloads" hidden>
           <h2>Downloads <span class="pill">admin</span></h2>
-          <p class="section-sub">Controle os links de download: cliente do jogo e ferramentas. A página pública <a href="download.html" target="_blank" rel="noopener">/download</a> lê daqui.</p>
+          <p class="section-sub">Controle os links de download: cliente do jogo e ferramentas. A página pública <a href="/download" target="_blank" rel="noopener">/download</a> lê daqui.</p>
           <form id="downloads-form" class="card-form" style="max-width:640px">
             <label>Cliente do jogo (link principal)
               <input name="DOWNLOAD_URL" type="url" placeholder="https://... (Google Drive, MEGA, torrent)">
@@ -461,7 +461,7 @@
     </div>
   </section>
 
-  <script src="config.js"></script>
-  <script src="painel.js"></script>
+  <script src="/config.js"></script>
+  <script src="/painel.js"></script>
 </body>
 </html>

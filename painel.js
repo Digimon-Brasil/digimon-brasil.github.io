@@ -3,6 +3,7 @@
   const api = (location.protocol === "http:" ? location.origin : (cfg.API_URL || "")).replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
   const TOKEN_KEY = "dmb_panel_token";
+  const GUEST_KEY = "dmb_panel_guest";
 
   const loginView = $("login-view"), appView = $("app-view");
   const show = (el) => { el.hidden = false; };
@@ -10,6 +11,10 @@
 
   function token() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
   function setToken(t) { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); }
+  // Lembra que o visitante já "entrou" no modo visitante, pra um F5 não voltar
+  // pra tela de login enquanto o endpoint de login não existe no servidor.
+  function setGuest(on) { try { on ? sessionStorage.setItem(GUEST_KEY, "1") : sessionStorage.removeItem(GUEST_KEY); } catch { /* modo privado */ } }
+  function isGuestRemembered() { try { return sessionStorage.getItem(GUEST_KEY) === "1"; } catch { return false; } }
 
   // ---- Tab navigation ----
   const navItems = document.querySelectorAll(".pnav-item[data-tab]");
@@ -149,6 +154,7 @@
 
   function guestMode() {
     // No account endpoint yet: show the panel in read-only guest mode with the live dashboard.
+    setGuest(true);
     applyAccount({ username: "Visitante", email: "—", accessLevel: "Jogador", createdAt: null });
     $("logout-link").hidden = true;
     $("user-role").textContent = "visitante";
@@ -303,6 +309,7 @@
   $("logout-link").addEventListener("click", (e) => {
     e.preventDefault();
     setToken("");
+    setGuest(false);
     location.reload();
   });
 
@@ -314,12 +321,9 @@
   function initAdminScreens() {
     const degrade = (id, msg) => { const el = $(id); if (el) el.textContent = msg; };
 
-    // Acesso rápido ao Painel Admin (Blazor) para a staff — na tela de login e no
-    // banner de visitante. Abre ADMIN_PANEL_URL (só funciona no PC do servidor).
-    const adminUrl = cfg.ADMIN_PANEL_URL;
-    ["staff-login-link", "guest-admin-link"].forEach((id) => {
-      const el = $(id); if (el && adminUrl) { el.href = adminUrl; el.hidden = false; }
-    });
+    // O link do Painel Admin (Blazor) NÃO é exposto na tela de login nem no banner
+    // de visitante — qualquer um os vê. Ele só aparece no menu lateral de admin,
+    // depois do login, pra contas com nível de staff (ver applyAccount).
 
     // Loja: mostrar/esconder o formulário de adicionar/editar
     const lojaForm = $("loja-form"), lojaAdd = $("loja-add"), lojaCancel = $("loja-cancel");
@@ -401,6 +405,8 @@
       } catch { /* fall through */ }
       setToken("");
     }
+    // Já estava no modo visitante nesta sessão? Não volta pro login num F5.
+    if (isGuestRemembered()) { guestMode(); return; }
     show(loginView);
   }
   boot();

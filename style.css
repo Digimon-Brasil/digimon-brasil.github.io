@@ -195,9 +195,6 @@ label.check input { width: auto; }
 #login-view form { background: rgba(6,26,53,.94); backdrop-filter: blur(6px); box-shadow: 0 24px 70px rgba(0,0,0,.55); border-color: rgba(33,231,247,.25); }
 .login-links { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .login-links a { color: var(--accent-2); }
-.staff-access { text-align: center; margin-top: 10px; }
-.staff-access a { color: var(--muted); font-size: .88rem; text-decoration: none; }
-.staff-access a:hover { color: var(--accent); }
 
 /* Panel headings in the brand font, for consistency with the site */
 .panel-content h2, #login-view h2 { font-family: "Barlow Condensed", sans-serif; }

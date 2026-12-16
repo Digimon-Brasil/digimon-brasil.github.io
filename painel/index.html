@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body class="panel-body">
   <header class="top">
@@ -44,9 +44,6 @@
         <a href="/recuperar">Esqueci minha senha</a>
         <span aria-hidden="true">·</span>
         <a href="/cadastro">Criar uma conta</a>
-      </p>
-      <p class="staff-access">
-        <a id="staff-login-link" href="#" target="_blank" rel="noopener" hidden>🧰 Sou staff — abrir Painel Admin</a>
       </p>
     </div>
   </section>
@@ -88,7 +85,6 @@
       <div class="panel-content">
         <div id="guest-banner" class="eval-banner" hidden style="margin-bottom:18px">
           <p style="margin:0 0 10px">ℹ️ O login do painel ainda não está ativo — você está no modo visitante, vendo só o dashboard público. Quando o login entrar no ar, sua conta aparece aqui e, se for staff, as áreas de administração também.</p>
-          <a id="guest-admin-link" class="btn ghost-btn" href="#" target="_blank" rel="noopener" hidden>🧰 Sou staff — abrir Painel Admin</a>
         </div>
         <!-- Dashboard -->
         <div class="tab" data-tab="dashboard">
@@ -479,6 +475,6 @@
   </section>
 
   <script src="/config.js"></script>
-  <script src="/painel.js"></script>
+  <script src="/painel.js?v=2"></script>
 </body>
 </html>

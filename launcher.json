@@ -4,7 +4,7 @@
   "servers": [
     { "name": "S1 - Brazukas", "host": "127.0.0.1" }
   ],
-  "site_url": "https://digimon-brasil.github.io",
-  "news_url": "https://digimon-brasil.github.io/#novidades",
+  "site_url": "https://digitalbrazukas.com",
+  "news_url": "https://digitalbrazukas.com/#novidades",
   "discord_url": "https://discord.gg/WRRxxFGM3K"
 }

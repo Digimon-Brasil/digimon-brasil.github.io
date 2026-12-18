@@ -1,8 +1,10 @@
 [
   {
     "title": "Bem-vindo ao Digital Brazukas",
+    "title_en": "Welcome to Digital Brazukas",
     "tag": "Aviso",
     "date": "2026-12-15",
-    "body": "O servidor e o launcher estão em desenvolvimento. Fique de olho aqui para as novidades e atualizações."
+    "body": "O servidor e o launcher estão em desenvolvimento. Fique de olho aqui para as novidades e atualizações.",
+    "body_en": "The server and launcher are under development. Keep an eye here for news and updates."
   }
 ]

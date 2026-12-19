@@ -36,8 +36,8 @@
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
     if (name === "personagens") loadMyCharacters();
     if (name === "store") loadStore();
-    if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
-    if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
+    if (name === "contas" && !accountsLoaded) { accountsLoaded = true; tableState("contas-tbody", "contas-state", 7, "Digite ao menos 2 letras para buscar — por usuário, nome ou e-mail completo."); }
+    if (name === "chars-admin" && !charsAdminLoaded) { charsAdminLoaded = true; tableState("chars-tbody", "chars-state", 6, "Digite ao menos 2 letras para buscar — por personagem ou conta."); }
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -121,6 +121,8 @@
   }
 
   async function loadAdminAccounts(q) {
+    q = (q || "").trim();
+    if (q.length < 2) { tableState("contas-tbody", "contas-state", 7, "Digite ao menos 2 letras para buscar — por usuário, nome ou e-mail completo."); return; }
     if (accountsLoading) return;
     accountsLoading = true; accountsLoaded = true;
     tableState("contas-tbody", "contas-state", 7, "Carregando…");
@@ -153,6 +155,8 @@
   }
 
   async function loadAdminCharacters(q) {
+    q = (q || "").trim();
+    if (q.length < 2) { tableState("chars-tbody", "chars-state", 6, "Digite ao menos 2 letras para buscar — por personagem ou conta."); return; }
     if (charsAdminLoading) return;
     charsAdminLoading = true; charsAdminLoaded = true;
     tableState("chars-tbody", "chars-state", 6, "Carregando…");

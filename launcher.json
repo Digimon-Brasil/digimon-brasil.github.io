@@ -1,6 +1,6 @@
 {
   "maintenance": false,
-  "min_version": "0.1.1",
+  "min_version": "0.1.2",
   "download_url": "https://github.com/digimon-brasil/digimon-brasil.github.io/releases/download/launcher/Digital-Brazukas-setup.exe",
   "servers": [
     { "name": "S1 - Brazukas", "host": "127.0.0.1" }
@@ -12,6 +12,10 @@
     "pt": {
       "url": "https://github.com/digimon-brasil/digimon-brasil.github.io/releases/download/lang-pt/Pack03-pt.pf.gz",
       "md5": "D74D05B8A32D6FDCF5CE8525A4A75D04"
+    },
+    "en": {
+      "url": "https://github.com/digimon-brasil/digimon-brasil.github.io/releases/download/lang-pt/Pack03-en.pf.gz",
+      "md5": "A89B082F13E3DD508A2C71FF637733F9"
     }
   }
 }

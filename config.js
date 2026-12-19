@@ -8,7 +8,7 @@
 // DISCORD_URL: convite do Discord da comunidade. Vazio = "em breve".
 // ADMIN_PANEL_URL: painel admin Blazor (só a staff, roda em 127.0.0.1 no servidor). Mostrado no painel só para admins.
 window.DMB_CONFIG = {
-  API_URL: "http://localhost:5080",
+  API_URL: "https://api.digitalbrazukas.com",
   DOWNLOAD_URL: "",       // cliente do jogo (link principal)
   DOWNLOAD_MIRROR: "",    // espelho/alternativo (opcional)
   DOWNLOAD_SIZE: "",      // texto do tamanho, ex.: "~24 GB"

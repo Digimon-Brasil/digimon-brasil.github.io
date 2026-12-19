@@ -239,6 +239,45 @@ label.check input { width: auto; }
 .char-card.is-empty { grid-column: 1 / -1; color: var(--muted); font-style: italic; text-align: center; padding: 34px 16px; border-style: dashed; }
 .char-card.is-empty .empty-ic { display: block; font-size: 2.2rem; margin-bottom: 8px; font-style: normal; opacity: .8; }
 .char-card.is-empty p { margin: 0; }
+
+/* Loja do jogador */
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 6px; }
+.store-loading { grid-column: 1 / -1; color: var(--muted); font-style: italic; text-align: center; padding: 30px 16px; }
+.store-pkg { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: border-color .15s ease, transform .08s ease; }
+.store-pkg:hover { border-color: var(--accent); }
+.store-pkg .pkg-tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); font-size: .72rem; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+.store-pkg .pkg-ic { font-size: 2.3rem; line-height: 1; }
+.store-pkg h3 { margin: 2px 0 0; font-size: 1.25rem; color: var(--text); }
+.store-pkg .pkg-bonus { color: var(--accent-2); font-weight: 700; font-size: .88rem; }
+.store-pkg .pkg-price { font-family: "Barlow Condensed", Inter, sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--text); margin: 4px 0 10px; }
+.store-pkg .btn { width: 100%; }
+
+.store-checkout { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.checkout-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.checkout-head h3 { margin: 0; font-family: "Barlow Condensed", Inter, sans-serif; font-weight: 800; font-size: 1.4rem; }
+.checkout-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+.checkout-summary strong { font-size: 1.1rem; }
+.checkout-summary .co-price { font-family: "Barlow Condensed", Inter, sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--accent); }
+.pay-methods { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.pay-method { flex: 1 1 110px; background: var(--bg-alt); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 12px 10px; font-weight: 700; font-size: .98rem; cursor: pointer; transition: .12s; }
+.pay-method:hover { color: var(--text); border-color: var(--accent); }
+.pay-method.active { background: rgba(255,122,23,.12); border-color: var(--accent); color: var(--accent); }
+.pay-panel { padding-top: 4px; }
+.pix-result, .wise-result { margin-top: 14px; }
+.pix-qr { display: flex; justify-content: center; margin-bottom: 14px; }
+.pix-qr img { width: 220px; height: 220px; max-width: 100%; background: #fff; padding: 10px; border-radius: 12px; }
+.copy-label { display: block; color: var(--muted); font-size: .85rem; font-weight: 600; margin-bottom: 10px; }
+.copy-row { display: flex; gap: 8px; margin-top: 6px; }
+.copy-row input { flex: 1; min-width: 0; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 11px 12px; font-size: .95rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.copy-row .btn { white-space: nowrap; }
+.card-mount { margin: 4px 0 6px; }
+.card-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 28px 18px; }
+.card-placeholder .empty-ic { font-size: 2rem; opacity: .85; }
+.card-placeholder p { margin: 0; max-width: 46ch; }
+.wise-info { margin: 6px 0 10px; }
+.wise-info > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wise-info > div span { color: var(--muted); }
+@media (max-width: 480px) { .store-pkg .pkg-price { font-size: 1.5rem; } .checkout-head { flex-direction: column; align-items: flex-start; } }
 .field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .82rem; }
 .muted-cell { color: var(--muted); font-style: italic; }
 

@@ -35,6 +35,7 @@
     navItems.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
     if (name === "personagens") loadMyCharacters();
+    if (name === "store") loadStore();
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -93,6 +94,221 @@
     } finally {
       charsLoading = false;
     }
+  }
+
+  // ---- Loja do jogador --------------------------------------------------
+  // Esqueleto pronto pra ligar. Tenta o catálogo real (GET /api/store/packages);
+  // se o endpoint ainda não existe, mostra EXEMPLOS rotulados como
+  // pré-visualização, só pra demonstrar o fluxo de checkout. Todo pagamento
+  // real depende dos endpoints do backend + sandbox do Mercado Pago + auditoria.
+  // Nenhuma chave/segredo mora aqui; cartão é tokenizado pelo SDK do MP no
+  // navegador e nunca passa pelo nosso servidor.
+  const STORE_PREVIEW = [
+    { id: "ex-1", name: "1.000 Cash", bonus: 0, priceBRL: 10 },
+    { id: "ex-2", name: "2.500 Cash", bonus: 125, priceBRL: 25, tag: "Popular" },
+    { id: "ex-3", name: "5.500 Cash", bonus: 550, priceBRL: 50 },
+    { id: "ex-4", name: "12.000 Cash", bonus: 2400, priceBRL: 100, tag: "Melhor valor" }
+  ];
+  let storeReady = false, storeLoading = false, storePreview = false, selectedPkg = null, cardInited = false;
+  const BRL = (n) => "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pkgPrice = (p) => (p && p.priceBRL != null ? p.priceBRL : (p ? p.price : 0));
+  const pkgName = (p) => (p && p.name) ? p.name : (p && p.cash ? p.cash + " Cash" : "Pacote");
+
+  function storeBanner(text) {
+    const b = $("store-banner"); if (!b) return;
+    if (!text) { b.hidden = true; return; }
+    b.textContent = text; b.hidden = false;
+  }
+  function storeGridMessage(text) {
+    const grid = $("store-grid"); if (!grid) return;
+    grid.textContent = "";
+    const d = document.createElement("div"); d.className = "store-loading"; d.textContent = text;
+    grid.append(d);
+  }
+  function renderStore(list) {
+    const grid = $("store-grid"); if (!grid) return;
+    if (!Array.isArray(list) || list.length === 0) { storeGridMessage("A loja ainda não tem itens disponíveis."); return; }
+    grid.textContent = "";
+    list.forEach((p) => {
+      const card = document.createElement("div"); card.className = "store-pkg";
+      if (p.tag) { const t = document.createElement("span"); t.className = "pkg-tag"; t.textContent = p.tag; card.append(t); }
+      const ic = document.createElement("div"); ic.className = "pkg-ic"; ic.textContent = "🪙"; card.append(ic);
+      const h = document.createElement("h3"); h.textContent = pkgName(p); card.append(h);
+      if (p.bonus) { const b = document.createElement("div"); b.className = "pkg-bonus"; b.textContent = "+" + p.bonus + " de bônus"; card.append(b); }
+      const price = document.createElement("div"); price.className = "pkg-price"; price.textContent = BRL(pkgPrice(p)); card.append(price);
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn form-btn"; btn.textContent = "Comprar";
+      btn.addEventListener("click", () => openCheckout(p));
+      card.append(btn);
+      grid.append(card);
+    });
+  }
+  async function loadStore() {
+    if (storeLoading) return;
+    if (storeReady && !storePreview) return; // catálogo real já carregado
+    storeLoading = true;
+    try {
+      const r = await apiFetch("/api/store/packages");
+      if (r.ok) {
+        const data = await r.json();
+        const list = Array.isArray(data) ? data : (data && data.packages) || [];
+        storeReady = true; storePreview = false; storeBanner("");
+        renderStore(list);
+        return;
+      }
+    } catch { /* cai na pré-visualização */ }
+    finally { storeLoading = false; }
+    // Sem endpoint ainda: pré-visualização com exemplos (rotulada).
+    storeReady = true; storePreview = true;
+    storeBanner("Pré-visualização: a loja entra em operação quando o pagamento for ativado (em sandbox primeiro). Os pacotes e preços abaixo são apenas exemplos.");
+    renderStore(STORE_PREVIEW);
+  }
+
+  function openCheckout(pkg) {
+    selectedPkg = pkg;
+    const co = $("store-checkout"); if (!co) return;
+    const sum = $("checkout-summary");
+    if (sum) {
+      sum.textContent = "";
+      const name = document.createElement("strong"); name.textContent = pkgName(pkg);
+      const price = document.createElement("span"); price.className = "co-price"; price.textContent = BRL(pkgPrice(pkg));
+      sum.append(name, price);
+    }
+    ["pix-result", "wise-result"].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ["pix-msg", "wise-msg", "card-msg"].forEach((id) => { const e = $(id); if (e) { e.textContent = ""; e.className = "msg"; } });
+    co.hidden = false;
+    selectMethod("pix");
+    co.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function selectMethod(method) {
+    document.querySelectorAll(".pay-method").forEach((b) => b.classList.toggle("active", b.dataset.method === method));
+    document.querySelectorAll(".pay-panel").forEach((p) => (p.hidden = p.dataset.method !== method));
+    if (method === "card") initCardForm();
+  }
+
+  function idemKey() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch { /* fallback abaixo */ }
+    return "idem-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
+  function sampleTag() {
+    let s = "DMB-"; const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)];
+    return s;
+  }
+  async function copyField(inputId, msgId) {
+    const el = $(inputId), m = $(msgId);
+    if (!el || !el.value) return;
+    try { await navigator.clipboard.writeText(el.value); if (m) { m.textContent = "Copiado!"; m.className = "msg ok"; } }
+    catch {
+      el.focus(); el.select();
+      try { document.execCommand("copy"); if (m) { m.textContent = "Copiado!"; m.className = "msg ok"; } }
+      catch { if (m) { m.textContent = "Selecione o código e copie manualmente."; m.className = "msg err"; } }
+    }
+  }
+  function cardPlaceholder(text) {
+    const mount = $("card-mount"); if (!mount) return;
+    mount.textContent = "";
+    const d = document.createElement("div"); d.className = "card-placeholder";
+    const ic = document.createElement("span"); ic.className = "empty-ic"; ic.textContent = "💳";
+    const p = document.createElement("p"); p.textContent = text;
+    d.append(ic, p); mount.append(d);
+  }
+
+  async function generatePix() {
+    const m = $("pix-msg"), res = $("pix-result");
+    if (!selectedPkg) return;
+    m.textContent = "Gerando código Pix…"; m.className = "msg ok";
+    try {
+      const r = await apiFetch("/api/store/orders", {
+        headers: { "X-Idempotency-Key": idemKey() },
+        method: "POST",
+        body: JSON.stringify({ packageId: selectedPkg.id, method: "pix" })
+      });
+      if (r.status === 404 || r.status === 405 || r.status === 501) { m.textContent = "Pagamento por Pix ainda não está ativo — entra no sandbox do Mercado Pago em breve."; m.className = "msg err"; return; }
+      if (r.status === 401) { m.textContent = "Entre na sua conta para comprar."; m.className = "msg err"; return; }
+      if (!r.ok) { m.textContent = "Não foi possível gerar o Pix agora. Tente de novo."; m.className = "msg err"; return; }
+      const o = await r.json().catch(() => ({}));
+      const qr = o.qrCodeBase64 || o.qr_code_base64;
+      const code = o.qrCode || o.qr_code || o.copiaECola || o.pixCopiaECola;
+      const qrBox = $("pix-qr"); qrBox.textContent = "";
+      if (qr) { const img = document.createElement("img"); img.alt = "QR Code Pix"; img.src = "data:image/png;base64," + qr; qrBox.append(img); }
+      if (code) $("pix-code").value = code;
+      res.hidden = false; m.textContent = "";
+    } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+  }
+
+  function renderWiseInfo(info) {
+    const box = $("wise-info"); if (!box) return;
+    box.textContent = "";
+    const rows = info ? [["Favorecido", info.recipient || info.name], ["Conta / e-mail", info.account || info.email], ["Valor a transferir", info.amount]] : [];
+    const has = rows.some(([, v]) => v);
+    if (has) {
+      rows.forEach(([k, v]) => { if (!v) return; const d = document.createElement("div"); const s = document.createElement("span"); s.textContent = k; const st = document.createElement("strong"); st.textContent = v; d.append(s, st); box.append(d); });
+    } else {
+      const p = document.createElement("p"); p.className = "note small";
+      p.textContent = "Os dados de recebimento da Wise (para quem transferir) aparecem aqui quando a loja for ativada — eles ficam no servidor, não no site.";
+      box.append(p);
+    }
+  }
+  async function generateWise() {
+    const m = $("wise-msg"), res = $("wise-result");
+    if (!selectedPkg) return;
+    m.textContent = "Gerando pedido…"; m.className = "msg ok";
+    try {
+      const r = await apiFetch("/api/store/orders", {
+        headers: { "X-Idempotency-Key": idemKey() },
+        method: "POST",
+        body: JSON.stringify({ packageId: selectedPkg.id, method: "wise" })
+      });
+      if (r.status === 404 || r.status === 405 || r.status === 501) {
+        if (storePreview) {
+          $("wise-tag").value = sampleTag();
+          renderWiseInfo(null);
+          res.hidden = false;
+          m.textContent = "Exemplo (pré-visualização): o código real é gerado pelo servidor quando a loja for ativada."; m.className = "msg";
+          return;
+        }
+        m.textContent = "Pagamento por Wise ainda não está ativo."; m.className = "msg err"; return;
+      }
+      if (r.status === 401) { m.textContent = "Entre na sua conta para comprar."; m.className = "msg err"; return; }
+      if (!r.ok) { m.textContent = "Não foi possível gerar o pedido agora."; m.className = "msg err"; return; }
+      const o = await r.json().catch(() => ({}));
+      $("wise-tag").value = o.reference || o.tag || o.wiseTag || "—";
+      renderWiseInfo(o.wise || o.wiseInfo || null);
+      res.hidden = false; m.textContent = "";
+    } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+  }
+
+  // Cartão: só monta o formulário seguro do Mercado Pago quando o servidor
+  // informar a public key (não é segredo). Enquanto não houver, placeholder
+  // honesto. O PAN/CVV nunca chega ao nosso backend — vira card_token no browser.
+  async function initCardForm() {
+    if (cardInited) return;
+    cardInited = true;
+    cardPlaceholder("Carregando…");
+    try {
+      const r = await apiFetch("/api/store/config");
+      if (!r.ok) throw new Error();
+      const sc = await r.json().catch(() => ({}));
+      const pk = sc.mpPublicKey || sc.publicKey;
+      if (!pk) throw new Error();
+      // TODO(contrato): carregar o SDK MercadoPago.js v2 e montar o CardForm
+      // com esta public key, gerando card_token no navegador. Liga quando o
+      // gateway de cartão (sandbox) estiver configurado no servidor.
+      cardPlaceholder("Gateway de cartão configurado — o formulário seguro do Mercado Pago será montado aqui.");
+    } catch {
+      cardInited = false; // permite tentar de novo quando o endpoint existir
+      cardPlaceholder("O formulário de cartão seguro do Mercado Pago aparece aqui quando o gateway de cartão for configurado (as chaves ficam no servidor). O número do cartão é tokenizado no seu navegador — nunca passa pelos nossos servidores.");
+    }
+  }
+
+  function initStore() {
+    document.querySelectorAll(".pay-method").forEach((b) => b.addEventListener("click", () => selectMethod(b.dataset.method)));
+    const close = $("checkout-close");
+    if (close) close.addEventListener("click", () => { const co = $("store-checkout"); if (co) co.hidden = true; const g = $("store-grid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    const pixBtn = $("pix-generate"); if (pixBtn) pixBtn.addEventListener("click", generatePix);
+    const pixCopy = $("pix-copy"); if (pixCopy) pixCopy.addEventListener("click", () => copyField("pix-code", "pix-msg"));
+    const wiseBtn = $("wise-generate"); if (wiseBtn) wiseBtn.addEventListener("click", generateWise);
+    const wiseCopy = $("wise-copy"); if (wiseCopy) wiseCopy.addEventListener("click", () => copyField("wise-tag", "wise-msg"));
   }
 
   // ---- Live dashboard (public /api/status) ----
@@ -469,6 +685,7 @@
     });
   }
   initAdminScreens();
+  initStore();
 
   // ---- Boot: try existing session, else show login ----
   async function boot() {

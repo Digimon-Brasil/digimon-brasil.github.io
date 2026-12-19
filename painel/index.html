@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
-  <link rel="stylesheet" href="/style.css?v=3">
+  <link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body class="panel-body">
   <header class="top">
@@ -62,6 +62,7 @@
         <button class="pnav-item active" data-tab="dashboard">📊 Dashboard</button>
         <button class="pnav-item" data-tab="conta">👤 Minha conta</button>
         <button class="pnav-item" data-tab="personagens">🧩 Personagens</button>
+        <button class="pnav-item" data-tab="store">🛒 Loja</button>
 
         <div class="pnav-group admin-only" hidden>Administração</div>
         <button class="pnav-item admin-only" data-tab="contas" hidden>🗂️ Contas</button>
@@ -148,6 +149,74 @@
             <div class="char-card is-empty">
               <span class="empty-ic">🧩</span>
               <p>Carregando seus personagens…</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loja do jogador -->
+        <div class="tab" data-tab="store" hidden>
+          <h2>Loja</h2>
+          <p class="section-sub">Compre Cash para usar no jogo. Pagamento por Pix, cartão de crédito ou Wise.</p>
+          <div id="store-banner" class="eval-banner" hidden></div>
+
+          <div id="store-grid" class="store-grid">
+            <div class="store-loading">Carregando a loja…</div>
+          </div>
+
+          <!-- Checkout (aparece ao escolher um pacote) -->
+          <div id="store-checkout" class="store-checkout" hidden>
+            <div class="checkout-head">
+              <h3>Finalizar compra</h3>
+              <button type="button" id="checkout-close" class="btn ghost-btn">← Voltar à loja</button>
+            </div>
+            <div class="checkout-summary" id="checkout-summary"></div>
+
+            <div class="pay-methods" role="tablist">
+              <button type="button" class="pay-method active" data-method="pix">⚡ Pix</button>
+              <button type="button" class="pay-method" data-method="card">💳 Cartão</button>
+              <button type="button" class="pay-method" data-method="wise">🌐 Wise</button>
+            </div>
+
+            <!-- Pix -->
+            <div class="pay-panel" data-method="pix">
+              <p class="section-sub">Pagamento instantâneo via Pix (Mercado Pago). Gere o código e pague pelo app do seu banco.</p>
+              <button type="button" id="pix-generate" class="btn form-btn">Gerar código Pix</button>
+              <div id="pix-result" class="pix-result" hidden>
+                <div class="pix-qr" id="pix-qr"></div>
+                <label class="copy-label">Pix copia e cola
+                  <div class="copy-row">
+                    <input id="pix-code" type="text" readonly>
+                    <button type="button" id="pix-copy" class="btn ghost-btn">Copiar</button>
+                  </div>
+                </label>
+                <p class="note small">Depois de pagar, a confirmação é automática pelo servidor — pode levar alguns segundos. O Cash não é liberado nesta tela; o servidor confirma o pagamento antes de creditar.</p>
+              </div>
+              <p class="msg" id="pix-msg" role="status"></p>
+            </div>
+
+            <!-- Cartão -->
+            <div class="pay-panel" data-method="card" hidden>
+              <p class="section-sub">Cartão de crédito pelo Mercado Pago, direto aqui no site.</p>
+              <div id="card-mount" class="card-mount"></div>
+              <p class="msg" id="card-msg" role="status"></p>
+              <p class="note small">🔒 O número do cartão é protegido e tokenizado pelo Mercado Pago no seu navegador — ele <strong>nunca passa pelos nossos servidores</strong>.</p>
+            </div>
+
+            <!-- Wise -->
+            <div class="pay-panel" data-method="wise" hidden>
+              <p class="section-sub">Transferência pela Wise. Geramos um código único do seu pedido — inclua ele na transferência pra gente identificar e creditar.</p>
+              <button type="button" id="wise-generate" class="btn form-btn">Gerar pedido Wise</button>
+              <div id="wise-result" class="wise-result" hidden>
+                <label class="copy-label">Código do seu pedido (inclua na transferência)
+                  <div class="copy-row">
+                    <input id="wise-tag" type="text" readonly>
+                    <button type="button" id="wise-copy" class="btn ghost-btn">Copiar</button>
+                  </div>
+                </label>
+                <div id="wise-info" class="wise-info"></div>
+                <p class="note small">Seu pedido fica <strong>aguardando confirmação manual</strong>. Assim que a equipe confirmar a entrada na Wise com esse código, o Cash é creditado na sua conta.</p>
+              </div>
+              <p class="msg" id="wise-msg" role="status"></p>
             </div>
           </div>
         </div>
@@ -475,6 +544,6 @@
   </section>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=4"></script>
+  <script src="/painel.js?v=5"></script>
 </body>
 </html>

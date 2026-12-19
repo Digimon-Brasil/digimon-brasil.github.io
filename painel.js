@@ -678,7 +678,8 @@
         });
         if (r.status === 404 || r.status === 405 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível no servidor."; m.className = "msg err"; }
         else if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo."; m.className = "msg err"; }
-        else if (r.status === 400 || r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
+        else if (r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
+        else if (r.status === 400) { m.textContent = "A nova senha não foi aceita (muito fraca ou inválida). Tente outra."; m.className = "msg err"; }
         else if (r.ok) { m.textContent = "Senha alterada com sucesso."; m.className = "msg ok"; pwForm.reset(); }
         else { m.textContent = "Não foi possível alterar a senha."; m.className = "msg err"; }
       } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }

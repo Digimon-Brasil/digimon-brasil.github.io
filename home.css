@@ -55,6 +55,7 @@ a { color: var(--cyan); text-decoration: none; }
 .header-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
 .header-right .enter { color: var(--text); font-weight: 700; font-size: 1.05rem; }
 .header-right .enter:hover { color: #fff; }
+.header-right .header-user { color: var(--cyan); font-weight: 700; font-size: 1.05rem; }
 .header-cta { padding: 9px 20px; font-size: 1.05rem; }
 .nav-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px; margin-left: auto; }
 .nav-toggle span { width: 24px; height: 2px; background: #fff; border-radius: 2px; }
@@ -174,7 +175,7 @@ form.card-form small { color: var(--muted); font-weight: 400; }
   .hero-content { max-width: 56%; }
 }
 @media (max-width: 860px) {
-  .header-row .sep, .nav, .header-right .enter { display: none; }
+  .header-row .sep, .nav, .header-right .enter, .header-right .header-user { display: none; }
   .nav-toggle { display: flex; }
   .brand-logo { height: 38px; }
   .header-right { margin-left: 0; }

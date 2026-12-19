@@ -15,6 +15,29 @@
     });
   }
 
+  // Estado de sessão no topo: se já está logado, troca "Entrar / Criar conta"
+  // por "Olá, <nome>" + botão PAINEL. Visitante mantém Entrar / Criar conta.
+  const headerRight = document.querySelector(".header-right");
+  async function refreshSession() {
+    if (!headerRight) return;
+    try {
+      const r = await fetch(api + "/api/me", { credentials: "include", cache: "no-store" });
+      if (!r.ok) return; // 401 visitante: não mexe no header
+      const acc = await r.json();
+      const name = (acc && (acc.username || acc.Username)) || "jogador";
+      headerRight.textContent = "";
+      const hi = document.createElement("span");
+      hi.className = "header-user";
+      hi.textContent = "Olá, " + name;
+      const go = document.createElement("a");
+      go.className = "btn btn-primary header-cta";
+      go.href = "/painel";
+      go.textContent = "PAINEL";
+      headerRight.append(hi, go);
+    } catch { /* sem servidor: mantém visitante */ }
+  }
+  refreshSession();
+
   // Server status — green dot only when the backend confirms online; neutral otherwise.
   const dot = $("status-dot"), text = $("status-text");
   async function refreshStatus() {

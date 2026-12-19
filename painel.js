@@ -671,16 +671,26 @@
       if (next === cur) { m.textContent = "A nova senha deve ser diferente da atual."; m.className = "msg err"; return; }
       m.textContent = "Salvando…"; m.className = "msg ok";
       try {
-        // Contrato: POST /api/me/password (próxima fase; hoje responde 404 e a tela avisa).
+        // Contrato (POST /api/me/password): 204 ok; 400 weak_password|same_password|bad_request;
+        // 403 wrong_password|account_blocked; 401 not_authenticated; 409 conflict; 503 busy.
         const r = await apiFetch("/api/me/password", {
           method: "POST",
           body: JSON.stringify({ currentPassword: cur, newPassword: next })
         });
-        if (r.status === 404 || r.status === 405 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível no servidor."; m.className = "msg err"; }
+        const body = await r.json().catch(() => ({}));
+        const code = body && body.code;
+        if (r.ok || r.status === 204) { m.textContent = "Senha alterada com sucesso."; m.className = "msg ok"; pwForm.reset(); }
+        else if (r.status === 404 || r.status === 405 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível no servidor."; m.className = "msg err"; }
         else if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo."; m.className = "msg err"; }
-        else if (r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
-        else if (r.status === 400) { m.textContent = "A nova senha não foi aceita (muito fraca ou inválida). Tente outra."; m.className = "msg err"; }
-        else if (r.ok) { m.textContent = "Senha alterada com sucesso."; m.className = "msg ok"; pwForm.reset(); }
+        else if (r.status === 403) { m.textContent = code === "account_blocked" ? "Esta conta está bloqueada." : "Senha atual incorreta."; m.className = "msg err"; }
+        else if (r.status === 400) {
+          m.textContent = code === "same_password" ? "A nova senha deve ser diferente da atual."
+            : code === "bad_request" ? "Preencha a senha atual."
+            : "A nova senha não foi aceita (6 a 16 caracteres, sem espaço nem acento).";
+          m.className = "msg err";
+        }
+        else if (r.status === 409) { m.textContent = "A senha mudou durante o processo. Tente de novo."; m.className = "msg err"; }
+        else if (r.status === 503) { m.textContent = "Servidor ocupado no momento. Tente de novo em instantes."; m.className = "msg err"; }
         else { m.textContent = "Não foi possível alterar a senha."; m.className = "msg err"; }
       } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
     });

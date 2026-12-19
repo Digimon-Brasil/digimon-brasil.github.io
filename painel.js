@@ -36,8 +36,8 @@
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
     if (name === "personagens") loadMyCharacters();
     if (name === "store") loadStore();
-    if (name === "contas" && !accountsLoaded) { accountsLoaded = true; tableState("contas-tbody", "contas-state", 7, "Digite ao menos 2 letras para buscar — por usuário, nome ou e-mail completo."); }
-    if (name === "chars-admin" && !charsAdminLoaded) { charsAdminLoaded = true; tableState("chars-tbody", "chars-state", 6, "Digite ao menos 2 letras para buscar — por personagem ou conta."); }
+    if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
+    if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -121,13 +121,11 @@
   }
 
   async function loadAdminAccounts(q) {
-    q = (q || "").trim();
-    if (q.length < 2) { tableState("contas-tbody", "contas-state", 7, "Digite ao menos 2 letras para buscar — por usuário, nome ou e-mail completo."); return; }
     if (accountsLoading) return;
     accountsLoading = true; accountsLoaded = true;
     tableState("contas-tbody", "contas-state", 7, "Carregando…");
     try {
-      const r = await apiFetch("/api/admin/accounts?q=" + encodeURIComponent(q || ""));
+      const r = await apiFetch("/api/admin/accounts?q=" + encodeURIComponent((q || "").trim()));
       if (r.status === 401) { tableState("contas-tbody", "contas-state", 7, "Sua sessão expirou. Entre de novo."); return; }
       if (r.status === 403) { tableState("contas-tbody", "contas-state", 7, "Acesso restrito a administradores."); return; }
       if (!r.ok) { tableState("contas-tbody", "contas-state", 7, "Não foi possível carregar as contas agora."); return; }
@@ -138,7 +136,7 @@
         const tr = document.createElement("tr");
         cell(tr, a.username);
         cell(tr, a.email, "muted-cell");
-        cell(tr, (ROLE_LABEL[a.role] || a.role || "Jogador") + (a.accessLevel != null ? " (" + a.accessLevel + ")" : ""));
+        cell(tr, ROLE_LABEL[a.role] || a.role || "Jogador");
         cell(tr, fmtDate(a.createdAt));
         cell(tr, fmtDate(a.lastConnection));
         const blocked = a.blockedUntil && new Date(a.blockedUntil) > new Date();
@@ -155,13 +153,11 @@
   }
 
   async function loadAdminCharacters(q) {
-    q = (q || "").trim();
-    if (q.length < 2) { tableState("chars-tbody", "chars-state", 6, "Digite ao menos 2 letras para buscar — por personagem ou conta."); return; }
     if (charsAdminLoading) return;
     charsAdminLoading = true; charsAdminLoaded = true;
     tableState("chars-tbody", "chars-state", 6, "Carregando…");
     try {
-      const r = await apiFetch("/api/admin/characters?q=" + encodeURIComponent(q || ""));
+      const r = await apiFetch("/api/admin/characters?q=" + encodeURIComponent((q || "").trim()));
       if (r.status === 401) { tableState("chars-tbody", "chars-state", 6, "Sua sessão expirou. Entre de novo."); return; }
       if (r.status === 403) { tableState("chars-tbody", "chars-state", 6, "Acesso restrito a administradores."); return; }
       if (!r.ok) { tableState("chars-tbody", "chars-state", 6, "Não foi possível carregar os personagens agora."); return; }

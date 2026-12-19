@@ -34,6 +34,65 @@
   function selectTab(name) {
     navItems.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
+    if (name === "personagens") loadMyCharacters();
+  }
+
+  // ---- Meus personagens (GET /api/me/characters) ----
+  // Shape: [{ name, level, server|null, tamerClass|null, digimonName|null }], ja ordenado.
+  function charGridMessage(text) {
+    const grid = $("chars-grid");
+    if (!grid) return;
+    grid.textContent = "";
+    const card = document.createElement("div");
+    card.className = "char-card is-empty";
+    const ic = document.createElement("span"); ic.className = "empty-ic"; ic.textContent = "🧩";
+    const p = document.createElement("p"); p.textContent = text;
+    card.append(ic, p);
+    grid.append(card);
+  }
+  function renderMyCharacters(list) {
+    const grid = $("chars-grid");
+    if (!grid) return;
+    if (!Array.isArray(list) || list.length === 0) {
+      charGridMessage("Você ainda não tem personagens nesta conta."); return;
+    }
+    grid.textContent = "";
+    list.forEach((c) => {
+      const card = document.createElement("div");
+      card.className = "char-card";
+      const h = document.createElement("h3");
+      h.textContent = c && c.name ? c.name : "—";
+      const meta = document.createElement("div");
+      meta.className = "char-meta";
+      meta.textContent = "Nível " + (c && c.level != null ? c.level : "—") + (c && c.server ? " · " + c.server : "");
+      card.append(h, meta);
+      const sub = [];
+      if (c && c.tamerClass) sub.push(c.tamerClass);
+      if (c && c.digimonName) sub.push(c.digimonName);
+      if (sub.length) {
+        const s = document.createElement("div");
+        s.className = "char-meta";
+        s.textContent = sub.join(" · ");
+        card.append(s);
+      }
+      grid.append(card);
+    });
+  }
+  let charsLoading = false;
+  async function loadMyCharacters() {
+    if (charsLoading) return;
+    charsLoading = true;
+    charGridMessage("Carregando…");
+    try {
+      const r = await apiFetch("/api/me/characters");
+      if (r.status === 401) { charGridMessage("Entre na sua conta para ver seus personagens."); return; }
+      if (!r.ok) { charGridMessage("Não foi possível carregar os personagens agora."); return; }
+      renderMyCharacters(await r.json());
+    } catch {
+      charGridMessage("Sem conexão com o servidor.");
+    } finally {
+      charsLoading = false;
+    }
   }
 
   // ---- Live dashboard (public /api/status) ----
@@ -162,6 +221,8 @@
     }
     refreshDashboard();
     setInterval(refreshDashboard, 30000);
+    // Carrega os personagens da conta logada (pula o modo visitante, que não tem sessão).
+    if (acc.username && acc.username !== "Visitante") loadMyCharacters();
   }
 
   function guestMode() {

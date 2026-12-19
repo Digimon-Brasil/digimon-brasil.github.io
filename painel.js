@@ -36,6 +36,8 @@
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
     if (name === "personagens") loadMyCharacters();
     if (name === "store") loadStore();
+    if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
+    if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -94,6 +96,86 @@
     } finally {
       charsLoading = false;
     }
+  }
+
+  // ---- Admin: Contas e Personagens (GET /api/admin/accounts|characters) ----
+  // Leitura ligada. É GET (sem X-DMB). O servidor exige sessão de admin (401
+  // sem sessão / 403 logado não-admin) e mascara o e-mail + audita a leitura.
+  // Ações de escrita (banir/resetar/nível) só entram depois que a auditoria
+  // liberar os endpoints de escrita — por isso a coluna Ações segue vazia.
+  let accountsLoaded = false, charsAdminLoaded = false, accountsLoading = false, charsAdminLoading = false;
+  function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+  function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("pt-BR"); }
+  function tableState(tbodyId, stateId, cols, text) {
+    const tb = $(tbodyId); if (!tb) return;
+    tb.textContent = "";
+    const tr = document.createElement("tr"); tr.className = "table-state";
+    const td = document.createElement("td"); td.colSpan = cols; td.id = stateId; td.textContent = text;
+    tr.append(td); tb.append(tr);
+  }
+  function cell(tr, text, cls) {
+    const td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = (text == null || text === "") ? "—" : text;
+    tr.append(td); return td;
+  }
+
+  async function loadAdminAccounts(q) {
+    if (accountsLoading) return;
+    accountsLoading = true; accountsLoaded = true;
+    tableState("contas-tbody", "contas-state", 7, "Carregando…");
+    try {
+      const r = await apiFetch("/api/admin/accounts?q=" + encodeURIComponent(q || ""));
+      if (r.status === 401) { tableState("contas-tbody", "contas-state", 7, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("contas-tbody", "contas-state", 7, "Acesso restrito a administradores."); return; }
+      if (!r.ok) { tableState("contas-tbody", "contas-state", 7, "Não foi possível carregar as contas agora."); return; }
+      const list = await r.json().catch(() => []);
+      if (!Array.isArray(list) || list.length === 0) { tableState("contas-tbody", "contas-state", 7, q ? "Nenhuma conta encontrada para a busca." : "Nenhuma conta."); return; }
+      const tb = $("contas-tbody"); tb.textContent = "";
+      list.forEach((a) => {
+        const tr = document.createElement("tr");
+        cell(tr, a.username);
+        cell(tr, a.email, "muted-cell");
+        cell(tr, (ROLE_LABEL[a.role] || a.role || "Jogador") + (a.accessLevel != null ? " (" + a.accessLevel + ")" : ""));
+        cell(tr, fmtDate(a.createdAt));
+        cell(tr, fmtDate(a.lastConnection));
+        const blocked = a.blockedUntil && new Date(a.blockedUntil) > new Date();
+        const st = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + (blocked ? "off" : "on");
+        badge.textContent = blocked ? "Bloqueada" : "Ativa";
+        st.append(badge); tr.append(st);
+        cell(tr, "—", "muted-cell col-actions");
+        tb.append(tr);
+      });
+    } catch { tableState("contas-tbody", "contas-state", 7, "Sem conexão com o servidor."); }
+    finally { accountsLoading = false; }
+  }
+
+  async function loadAdminCharacters(q) {
+    if (charsAdminLoading) return;
+    charsAdminLoading = true; charsAdminLoaded = true;
+    tableState("chars-tbody", "chars-state", 6, "Carregando…");
+    try {
+      const r = await apiFetch("/api/admin/characters?q=" + encodeURIComponent(q || ""));
+      if (r.status === 401) { tableState("chars-tbody", "chars-state", 6, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("chars-tbody", "chars-state", 6, "Acesso restrito a administradores."); return; }
+      if (!r.ok) { tableState("chars-tbody", "chars-state", 6, "Não foi possível carregar os personagens agora."); return; }
+      const list = await r.json().catch(() => []);
+      if (!Array.isArray(list) || list.length === 0) { tableState("chars-tbody", "chars-state", 6, q ? "Nenhum personagem encontrado para a busca." : "Nenhum personagem."); return; }
+      const tb = $("chars-tbody"); tb.textContent = "";
+      list.forEach((c) => {
+        const tr = document.createElement("tr");
+        cell(tr, c.name);
+        cell(tr, c.accountUsername);
+        cell(tr, c.level);
+        cell(tr, c.server);
+        cell(tr, c.tamerClass);
+        cell(tr, "—", "muted-cell col-actions");
+        tb.append(tr);
+      });
+    } catch { tableState("chars-tbody", "chars-state", 6, "Sem conexão com o servidor."); }
+    finally { charsAdminLoading = false; }
   }
 
   // ---- Loja do jogador --------------------------------------------------
@@ -636,20 +718,19 @@
       $("loja-msg").className = "msg err";
     });
 
-    // Busca / recarregar: por ora só reforçam o estado de "precisa do servidor".
-    // TODO(contrato): carregar do endpoint de listagem (com busca/paginação).
+    // Admin Contas/Personagens: leitura ligada (busca com debounce + recarregar).
     const contasReload = $("contas-reload");
-    if (contasReload) contasReload.addEventListener("click", () =>
-      degrade("contas-state", "Sem conexão com os endpoints de admin ainda — a auditoria está definindo o acesso seguro."));
+    if (contasReload) contasReload.addEventListener("click", () => { const s = $("contas-search"); loadAdminAccounts(s ? s.value : ""); });
+    const contasSearch = $("contas-search");
+    if (contasSearch) contasSearch.addEventListener("input", debounce(() => loadAdminAccounts(contasSearch.value), 350));
+    const charsReload = $("chars-reload");
+    if (charsReload) charsReload.addEventListener("click", () => { const s = $("chars-search"); loadAdminCharacters(s ? s.value : ""); });
+    const charsSearch = $("chars-search");
+    if (charsSearch) charsSearch.addEventListener("input", debounce(() => loadAdminCharacters(charsSearch.value), 350));
+    // Loja admin (CRUD) ainda sem endpoint — busca segue desativada.
     const lojaSearch = $("loja-search");
     if (lojaSearch) lojaSearch.addEventListener("input", () =>
       degrade("loja-state", "A busca fica ativa quando os itens forem carregados do servidor."));
-    const charsReload = $("chars-reload");
-    if (charsReload) charsReload.addEventListener("click", () =>
-      degrade("chars-state", "Sem conexão com os endpoints de admin ainda — a auditoria está definindo o acesso seguro."));
-    const charsSearch = $("chars-search");
-    if (charsSearch) charsSearch.addEventListener("input", () =>
-      degrade("chars-state", "A busca fica ativa quando os personagens forem carregados do servidor."));
 
     // Financeiro: botões de ativar gateway (em avaliação — nada liga ainda)
     document.querySelectorAll("[data-gw]").forEach((btn) => btn.addEventListener("click", () => {

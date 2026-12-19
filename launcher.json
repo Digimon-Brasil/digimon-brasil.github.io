@@ -1,6 +1,7 @@
 {
   "maintenance": false,
-  "min_version": "0.1.0",
+  "min_version": "0.1.1",
+  "download_url": "https://github.com/digimon-brasil/digimon-brasil.github.io/releases/download/launcher/Digital-Brazukas-setup.exe",
   "servers": [
     { "name": "S1 - Brazukas", "host": "127.0.0.1" }
   ],

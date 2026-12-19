@@ -2,15 +2,26 @@
   const cfg = window.DMB_CONFIG || {};
   const api = (location.protocol === "http:" ? location.origin : (cfg.API_URL || "")).replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
-  const TOKEN_KEY = "dmb_panel_token";
   const GUEST_KEY = "dmb_panel_guest";
 
   const loginView = $("login-view"), appView = $("app-view");
   const show = (el) => { el.hidden = false; };
   const hide = (el) => { el.hidden = true; };
 
-  function token() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
-  function setToken(t) { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); }
+  // Sessão: cookie HttpOnly emitido pela API (o JavaScript nunca vê o token).
+  // credentials:"include" manda o cookie também quando a API está em outro
+  // endereço do mesmo domínio (api.digitalbrazukas.com). Escritas levam o
+  // cabeçalho X-DMB, que a API exige contra CSRF.
+  function apiFetch(path, opts) {
+    const o = Object.assign({ credentials: "include", cache: "no-store" }, opts || {});
+    const method = (o.method || "GET").toUpperCase();
+    o.headers = Object.assign({}, o.headers || {});
+    if (method !== "GET") o.headers["X-DMB"] = "1";
+    if (o.body != null) o.headers["Content-Type"] = "application/json";
+    return fetch(api + path, o);
+  }
+  // Limpa o token que versões antigas do painel guardavam no navegador.
+  try { sessionStorage.removeItem("dmb_panel_token"); } catch { /* modo privado */ }
   // Lembra que o visitante já "entrou" no modo visitante, pra um F5 não voltar
   // pra tela de login enquanto o endpoint de login não existe no servidor.
   function setGuest(on) { try { on ? sessionStorage.setItem(GUEST_KEY, "1") : sessionStorage.removeItem(GUEST_KEY); } catch { /* modo privado */ } }
@@ -56,11 +67,11 @@
   }
 
   // ---- Account / admin detection ----
-  function isAdminLevel(lvl) {
-    if (lvl == null) return false;
-    const s = String(lvl).toLowerCase();
-    return s.includes("admin") || s.includes("gamemaster") || s === "1" || s === "2" || s === "3";
-  }
+  // A API devolve role (player/moderator/gm/admin) e isStaff. Só servem para
+  // mostrar ou esconder abas: quem decide o acesso é sempre o servidor.
+  const ROLE_LABEL = { player: "Jogador", moderator: "Moderador", gm: "Game Master", admin: "Administrador" };
+  function isStaff(acc) { return !!acc && acc.isStaff === true; }
+  function roleLabelOf(acc) { return (acc && ROLE_LABEL[acc.role]) || "Jogador"; }
 
   function greetingFor(name) {
     const h = new Date().getHours();
@@ -137,15 +148,16 @@
     renderAvatarPicker(acc.username);
     $("conta-user").textContent = acc.username || "—";
     $("conta-email").textContent = acc.email || "—";
-    const roleLabel = acc.accessLevel != null ? String(acc.accessLevel) : "Jogador";
+    const roleLabel = roleLabelOf(acc);
     $("user-role").textContent = roleLabel;
     $("conta-role").textContent = roleLabel;
     $("conta-created").textContent = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString("pt-BR") : "—";
 
-    if (isAdminLevel(acc.accessLevel)) {
+    if (isStaff(acc)) {
       document.querySelectorAll(".admin-only").forEach((el) => (el.hidden = false));
       const link = $("admin-panel-link");
-      if (cfg.ADMIN_PANEL_URL) link.href = cfg.ADMIN_PANEL_URL;
+      const adminUrl = acc.adminUrl || cfg.ADMIN_PANEL_URL;
+      if (adminUrl) link.href = adminUrl;
       initAdminTools();
     }
     refreshDashboard();
@@ -155,7 +167,7 @@
   function guestMode() {
     // No account endpoint yet: show the panel in read-only guest mode with the live dashboard.
     setGuest(true);
-    applyAccount({ username: "Visitante", email: "—", accessLevel: "Jogador", createdAt: null });
+    applyAccount({ username: "Visitante", email: "—", role: "player", isStaff: false, createdAt: null });
     $("logout-link").hidden = true;
     $("user-role").textContent = "visitante";
     const gb = $("guest-banner"); if (gb) gb.hidden = false;
@@ -181,9 +193,8 @@
         payload.MAINTENANCE = cfgForm.elements.MAINTENANCE.checked;
         cfgMsg.textContent = "Salvando…"; cfgMsg.className = "msg ok";
         try {
-          const r = await fetch(api + "/api/admin/settings", {
+          const r = await apiFetch("/api/admin/settings", {
             method: "PUT",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
             body: JSON.stringify(payload)
           });
           if (r.status === 404 || r.status === 501) {
@@ -227,9 +238,8 @@
         f.querySelectorAll('input[type="checkbox"]').forEach((c) => (payload[c.name] = c.checked));
         m.textContent = "Salvando…"; m.className = "msg ok";
         try {
-          const r = await fetch(api + endpoint, {
+          const r = await apiFetch(endpoint, {
             method: "PUT",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
             body: JSON.stringify(payload)
           });
           if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint " + endpoint + ")."; m.className = "msg err"; }
@@ -254,9 +264,8 @@
         new FormData(f).forEach((v, k) => (payload[k] = v));
         payload.SMTP_TLS = f.elements.SMTP_TLS.checked;
         try {
-          const r = await fetch(api + "/api/admin/smtp/test", {
+          const r = await apiFetch("/api/admin/smtp/test", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
             body: JSON.stringify(payload)
           });
           if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
@@ -278,24 +287,28 @@
     btn.disabled = true;
     setMsg("Entrando…", true);
     try {
-      const r = await fetch(api + "/api/login", {
+      const r = await apiFetch("/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: data.username, password: data.password })
       });
-      if (r.status === 404 || r.status === 501) {
+      // Servidor ainda sem o login novo: 404/405 (rota inexistente) ou 501.
+      if (r.status === 404 || r.status === 405 || r.status === 501) {
         setMsg("O login do painel ainda não está disponível no servidor. Abrindo o dashboard…", true);
         setTimeout(guestMode, 900);
         return;
       }
       const body = await r.json().catch(() => ({}));
-      if (r.ok && body.token) {
-        setToken(body.token);
+      if (r.ok && body.username) {
+        setGuest(false);
+        form.reset();
         applyAccount(body);
       } else if (r.status === 401) {
         setMsg("Usuário ou senha incorretos.");
+      } else if (r.status === 403 && body.code === "account_blocked") {
+        setMsg("Esta conta está bloqueada.");
       } else if (r.status === 429) {
-        setMsg("Muitas tentativas. Espere alguns minutos.");
+        const wait = parseInt(r.headers.get("Retry-After") || "", 10);
+        setMsg(wait > 0 ? "Muitas tentativas. Tente de novo em " + Math.ceil(wait / 60) + " min." : "Muitas tentativas. Espere alguns minutos.");
       } else {
         setMsg(body.error || "Não foi possível entrar.");
       }
@@ -306,10 +319,10 @@
     }
   });
 
-  $("logout-link").addEventListener("click", (e) => {
+  $("logout-link").addEventListener("click", async (e) => {
     e.preventDefault();
-    setToken("");
     setGuest(false);
+    try { await apiFetch("/api/logout", { method: "POST" }); } catch { /* sai mesmo assim */ }
     location.reload();
   });
 
@@ -381,14 +394,14 @@
       if (next === cur) { m.textContent = "A nova senha deve ser diferente da atual."; m.className = "msg err"; return; }
       m.textContent = "Salvando…"; m.className = "msg ok";
       try {
-        // TODO(contrato): endpoint de troca de senha (auditoria define a rota e o gating).
-        const r = await fetch(api + "/api/account/password", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
-          body: JSON.stringify({ current: cur, next: next })
+        // Contrato: POST /api/me/password (próxima fase; hoje responde 404 e a tela avisa).
+        const r = await apiFetch("/api/me/password", {
+          method: "POST",
+          body: JSON.stringify({ currentPassword: cur, newPassword: next })
         });
-        if (r.status === 404 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível — aguardando o endpoint de conta (auditoria)."; m.className = "msg err"; }
-        else if (r.status === 401 || r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
+        if (r.status === 404 || r.status === 405 || r.status === 501) { m.textContent = "Troca de senha ainda indisponível no servidor."; m.className = "msg err"; }
+        else if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo."; m.className = "msg err"; }
+        else if (r.status === 400 || r.status === 403) { m.textContent = "Senha atual incorreta."; m.className = "msg err"; }
         else if (r.ok) { m.textContent = "Senha alterada com sucesso."; m.className = "msg ok"; pwForm.reset(); }
         else { m.textContent = "Não foi possível alterar a senha."; m.className = "msg err"; }
       } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
@@ -398,13 +411,11 @@
 
   // ---- Boot: try existing session, else show login ----
   async function boot() {
-    if (token()) {
-      try {
-        const r = await fetch(api + "/api/me", { headers: { Authorization: "Bearer " + token() } });
-        if (r.ok) { applyAccount(await r.json()); return; }
-      } catch { /* fall through */ }
-      setToken("");
-    }
+    // A sessão está no cookie: pergunta à API quem é o usuário.
+    try {
+      const r = await apiFetch("/api/me");
+      if (r.ok) { applyAccount(await r.json()); return; }
+    } catch { /* sem servidor: segue para o login */ }
     // Já estava no modo visitante nesta sessão? Não volta pro login num F5.
     if (isGuestRemembered()) { guestMode(); return; }
     show(loginView);

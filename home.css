@@ -121,7 +121,7 @@ a { color: var(--cyan); text-decoration: none; }
 .auth-page::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url("assets/card-evento.png") center/cover no-repeat; }
 .auth-page::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(2,15,38,.80) 0%, rgba(2,15,38,.90) 60%, rgba(2,15,38,.96) 100%); }
 .auth-page .page { min-height: calc(100vh - 64px); display: flex; align-items: center; }
-.auth-wrap { width: 100%; max-width: 480px; margin: 0 auto; }
+.auth-wrap { width: 100%; max-width: 620px; margin: 0 auto; }
 .auth-page form.card-form { background: rgba(6,26,53,.94); backdrop-filter: blur(6px); box-shadow: 0 24px 70px rgba(0,0,0,.55); border-color: rgba(33,231,247,.25); }
 .auth-page .page-title { text-align: center; }
 .auth-page .sub { text-align: center; }

@@ -306,7 +306,7 @@
         badge.className = "badge " + (blocked ? "off" : "on");
         badge.textContent = blocked ? "Bloqueada" : "Ativa";
         st.append(badge); tr.append(st);
-        cell(tr, "—", "muted-cell col-actions");
+        accountActionsCell(tr, a, blocked);
         tb.append(tr);
       });
     } catch { accessGateState("contas-tbody", "contas-state", 7, () => loadAdminAccounts(q)); }
@@ -337,6 +337,137 @@
       });
     } catch { accessGateState("chars-tbody", "chars-state", 6, () => loadAdminCharacters(q)); }
     finally { charsAdminLoading = false; }
+  }
+
+  // ---- Moderação de contas (admin) --------------------------------------
+  // Contrato (sessão principal): POST /api/admin/accounts/{id}/{ação}, gate
+  // Access + sessão + admin 25, X-DMB:1, credentials include. Sucesso = 204 sem
+  // corpo; erros {error,code,requestId}. ban {reason,days(0=perm,1-3650)},
+  // unban (vazio), reset-password {newPassword}, level {0|21|22|23|24}. Agir
+  // sobre conta de nível >= o seu → 403 forbidden_target; por isso o botão só
+  // aparece quando o alvo tem nível menor que o do admin logado (o servidor é
+  // quem garante de verdade). Banir/resetar/nível revogam as sessões web.
+  const PW_RE = /^[\x21-\x7E]{6,16}$/; // 6-16, sem espaço nem acento
+  let modalAction = null, modalAccount = null;
+  function amEl(id) { return document.getElementById(id); }
+
+  function accountActionsCell(tr, a, blocked) {
+    const td = document.createElement("td");
+    const id = acctId(a), my = levelNum(currentAccount), target = levelNum(a);
+    if (id == null || target >= my) {
+      td.className = "muted-cell col-actions";
+      td.textContent = "—";
+      if (id != null) td.title = "Nível igual ou superior ao seu — protegido";
+      tr.append(td); return;
+    }
+    td.className = "col-actions";
+    const wrap = document.createElement("div"); wrap.className = "row-actions";
+    const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "mini-btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; };
+    if (blocked) wrap.append(mk("Desbanir", "", () => openAdminModal("unban", a)));
+    else wrap.append(mk("Banir", "danger", () => openAdminModal("ban", a)));
+    wrap.append(mk("Senha", "", () => openAdminModal("password", a)));
+    wrap.append(mk("Nível", "", () => openAdminModal("level", a)));
+    td.append(wrap); tr.append(td);
+  }
+
+  function closeAdminModal() { const m = amEl("admin-modal"); if (m) m.hidden = true; modalAction = null; modalAccount = null; }
+  function adminModalMsg(t, ok) { const m = amEl("admin-modal-msg"); if (!m) return; m.textContent = t || ""; m.className = "msg" + (t ? (ok ? " ok" : " err") : ""); }
+
+  function openAdminModal(type, a) {
+    modalAction = type; modalAccount = a;
+    const body = amEl("admin-modal-body"); if (!body) return;
+    body.textContent = ""; adminModalMsg("");
+    const u = a.username || "conta";
+    const confirm = amEl("admin-modal-confirm");
+    confirm.disabled = false; confirm.className = "btn form-btn";
+    const lab = (text) => { const l = document.createElement("label"); l.textContent = text; return l; };
+    if (type === "ban") {
+      amEl("admin-modal-title").textContent = "Banir " + u;
+      const l1 = lab("Motivo (fica no registro) "); const i1 = document.createElement("input"); i1.name = "reason"; i1.type = "text"; i1.maxLength = 200; i1.required = true; i1.placeholder = "Ex.: uso de bug / conduta"; l1.append(i1);
+      const l2 = lab("Duração em dias (0 = permanente) "); const i2 = document.createElement("input"); i2.name = "days"; i2.type = "number"; i2.min = 0; i2.max = 3650; i2.value = "0"; l2.append(i2);
+      body.append(l1, l2);
+      confirm.textContent = "Banir"; confirm.className = "btn form-btn danger";
+    } else if (type === "unban") {
+      amEl("admin-modal-title").textContent = "Desbanir " + u;
+      const p = document.createElement("p"); p.className = "muted"; p.textContent = "Remover o bloqueio de " + u + "? A conta volta a poder entrar no jogo.";
+      body.append(p); confirm.textContent = "Desbanir";
+    } else if (type === "password") {
+      amEl("admin-modal-title").textContent = "Resetar senha de " + u;
+      const l1 = lab("Nova senha (6-16, sem espaço nem acento) "); const i1 = document.createElement("input"); i1.name = "newPassword"; i1.type = "text"; i1.autocomplete = "off"; i1.maxLength = 16; i1.required = true; i1.placeholder = "defina a nova senha"; l1.append(i1);
+      const p = document.createElement("p"); p.className = "note small"; p.textContent = "Anote agora: o servidor não devolve a senha depois. As sessões web da conta são encerradas.";
+      body.append(l1, p); confirm.textContent = "Redefinir";
+    } else if (type === "level") {
+      amEl("admin-modal-title").textContent = "Mudar nível de " + u;
+      const l1 = lab("Novo nível "); const sel = document.createElement("select"); sel.name = "level";
+      [["0", "Jogador"], ["21", "Moderador"], ["22", "GM 1"], ["23", "GM 2"], ["24", "GM 3"]].forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t + " (" + v + ")"; sel.append(o); });
+      const cur = String(levelNum(a)); if (["0", "21", "22", "23", "24"].includes(cur)) sel.value = cur;
+      l1.append(sel);
+      const p = document.createElement("p"); p.className = "note small"; p.textContent = "Admin (25) é bloqueado por segurança. Para impedir de jogar, use Banir. Mudar o nível encerra as sessões web da conta.";
+      body.append(l1, p); confirm.textContent = "Salvar nível";
+    }
+    amEl("admin-modal").hidden = false;
+    const first = body.querySelector("input,select"); if (first) first.focus();
+  }
+
+  function banErrMsg(code) {
+    return ({ invalid_reason: "Motivo inválido (1 a 200 caracteres).", invalid_days: "Dias inválido (0 a 3650).", weak_password: "Senha fraca: 6 a 16, sem espaço nem acento.", invalid_level: "Nível inválido." })[code] || "Dados inválidos.";
+  }
+  function reloadAccounts() { const s = amEl("contas-search"); loadAdminAccounts(s ? s.value : ""); }
+
+  async function submitAdminModal() {
+    const a = modalAccount; if (!a) return;
+    const id = acctId(a), body = amEl("admin-modal-body");
+    let path, payload;
+    if (modalAction === "ban") {
+      const reason = (body.querySelector("[name=reason]").value || "").trim();
+      const days = parseInt(body.querySelector("[name=days]").value || "0", 10);
+      if (reason.length < 1 || reason.length > 200) { adminModalMsg("Informe um motivo (1 a 200 caracteres).", false); return; }
+      if (!Number.isInteger(days) || days < 0 || days > 3650) { adminModalMsg("Dias deve ser de 0 a 3650 (0 = permanente).", false); return; }
+      path = "/api/admin/accounts/" + id + "/ban"; payload = { reason, days };
+    } else if (modalAction === "unban") {
+      path = "/api/admin/accounts/" + id + "/unban"; payload = null;
+    } else if (modalAction === "password") {
+      const pw = body.querySelector("[name=newPassword]").value || "";
+      if (!PW_RE.test(pw)) { adminModalMsg("Senha inválida: 6 a 16 caracteres, sem espaço nem acento.", false); return; }
+      path = "/api/admin/accounts/" + id + "/reset-password"; payload = { newPassword: pw };
+    } else if (modalAction === "level") {
+      const level = parseInt(body.querySelector("[name=level]").value, 10);
+      path = "/api/admin/accounts/" + id + "/level"; payload = { level };
+    } else return;
+    const confirm = amEl("admin-modal-confirm"); confirm.disabled = true;
+    adminModalMsg("Aplicando…", true);
+    try {
+      const r = await apiFetch(path, { method: "POST", body: payload ? JSON.stringify(payload) : undefined });
+      if (r.status === 204 || r.ok) {
+        if (modalAction === "password") {
+          const pw = body.querySelector("[name=newPassword]").value || "";
+          adminModalMsg("Senha redefinida. Anote: " + pw, true);
+          confirm.textContent = "Fechar"; confirm.disabled = false; confirm.className = "btn form-btn";
+          modalAction = "done"; reloadAccounts(); return;
+        }
+        closeAdminModal(); reloadAccounts(); return;
+      }
+      if (r.status === 403) adminModalMsg("Você não pode agir sobre essa conta (nível igual ou superior ao seu).", false);
+      else if (r.status === 404) adminModalMsg("Conta não encontrada. Atualize a lista.", false);
+      else if (r.status === 400) { const b = await r.json().catch(() => ({})); adminModalMsg(banErrMsg(b.code), false); }
+      else if (r.status === 401) adminModalMsg("Sua sessão expirou. Entre de novo.", false);
+      else adminModalMsg("Não foi possível concluir a ação.", false);
+      confirm.disabled = false;
+    } catch {
+      adminModalMsg("O acesso seguro caiu ou o servidor está offline. Entre de novo e tente.", false);
+      confirm.disabled = false;
+    }
+  }
+
+  function wireAdminModal() {
+    const form = amEl("admin-modal-form"); if (!form || form.dataset.wired) return;
+    form.dataset.wired = "1";
+    form.addEventListener("submit", (e) => { e.preventDefault(); if (modalAction === "done") { closeAdminModal(); return; } submitAdminModal(); });
+    const close = amEl("admin-modal-close"), cancel = amEl("admin-modal-cancel"), overlay = amEl("admin-modal");
+    if (close) close.addEventListener("click", closeAdminModal);
+    if (cancel) cancel.addEventListener("click", closeAdminModal);
+    if (overlay) overlay.addEventListener("click", (e) => { if (e.target === overlay) closeAdminModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay && !overlay.hidden) closeAdminModal(); });
   }
 
   // ---- Loja (admin): CRUD dos pacotes da vitrine -------------------------
@@ -784,6 +915,18 @@
   const ROLE_LABEL = { player: "Jogador", moderator: "Moderador", gm: "Game Master", admin: "Administrador" };
   function isStaff(acc) { return !!acc && acc.isStaff === true; }
   function roleLabelOf(acc) { return (acc && ROLE_LABEL[acc.role]) || "Jogador"; }
+  // Nível numérico da conta, para a regra de segurança "não agir sobre nível >=
+  // o seu". Usa accessLevel numérico quando o servidor manda; senão mapeia pelo
+  // role (grosseiro, mas o servidor é quem decide de verdade com 403).
+  const ROLE_LEVEL = { player: 0, moderator: 21, gm: 24, admin: 25 };
+  function levelNum(a) {
+    if (!a) return 0;
+    const raw = a.accessLevel;
+    if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+    if (typeof raw === "string" && raw.trim() !== "" && Number.isFinite(Number(raw))) return Number(raw);
+    return ROLE_LEVEL[a.role] != null ? ROLE_LEVEL[a.role] : 0;
+  }
+  function acctId(a) { return a && (a.id != null ? a.id : a.accountId); }
 
   function greetingFor(name) {
     const h = new Date().getHours();
@@ -849,12 +992,14 @@
   }
 
   let currentAccountName = "";
+  let currentAccount = null;
   function applyAccount(acc) {
     show(appView); hide(loginView);
     $("logout-link").hidden = false;
     const uname = acc.username || "Jogador";
     const initial = (acc.username || "?").charAt(0).toUpperCase();
     currentAccountName = acc.username || "";
+    currentAccount = acc;
     $("user-name").textContent = uname;
     $("user-avatar").textContent = initial;
     const hName = $("header-user-name"); if (hName) hName.textContent = uname;
@@ -926,6 +1071,7 @@
   function initAdminTools() {
     if (adminToolsReady) return;
     adminToolsReady = true;
+    wireAdminModal();
 
     // Prefill the settings form with the current config.js values.
     const cfgForm = $("config-form");

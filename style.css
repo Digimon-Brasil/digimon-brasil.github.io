@@ -321,3 +321,21 @@ code { background: var(--surface-deep); border: 1px solid var(--border-soft); bo
   .welcome-cta { flex-direction: column; align-items: stretch; }
   .welcome-cta .btn { justify-content: center; }
 }
+
+/* ---- Modal de ações de admin (banir/senha/nível) ---- */
+.modal-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4, 8, 16, 0.72); backdrop-filter: blur(3px); }
+.modal-overlay[hidden] { display: none; }
+.modal-card { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); overflow: hidden; animation: modal-in 0.14s ease-out; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border-soft); }
+.modal-head h3 { margin: 0; font-size: 1.05rem; }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 4px; border-radius: 6px; }
+.modal-close:hover { color: var(--text); }
+.modal-card .card-form { padding: 18px; margin: 0; display: block; }
+.modal-card .card-form label { display: block; margin-bottom: 12px; color: var(--muted); font-size: 0.9rem; }
+.modal-card .card-form label input, .modal-card .card-form label select { width: 100%; margin-top: 6px; }
+.modal-card .note.small { margin: 2px 0 0; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; justify-content: center; }
+.btn.form-btn.danger { background: var(--bad); border-color: var(--bad); }
+.btn.form-btn.danger:hover { filter: brightness(1.08); }

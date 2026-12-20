@@ -346,4 +346,7 @@ code { background: var(--surface-deep); border: 1px solid var(--border-soft); bo
 
 /* Bloco de valores de bootstrap (read-only) na aba Configurações */
 .bootstrap-info { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.pay-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-soft); }
+.pay-section h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.pay-section .eval-banner { margin-bottom: 12px; }
 .bootstrap-info .info-grid { margin-top: 10px; }

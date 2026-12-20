@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=14">
+  <link rel="stylesheet" href="/style.css?v=15">
 </head>
 <body class="panel-body">
 
@@ -445,6 +445,21 @@
             </div>
           </div>
           <p class="note small">Enquanto o endpoint <code>/api/admin/settings</code> não existir, isto mostra os valores atuais e o salvar fica desativado.</p>
+
+          <!-- Pagamento (Mercado Pago) — sandbox, write-only -->
+          <div class="pay-section">
+            <h3>Pagamento (Mercado Pago)</h3>
+            <div class="eval-banner">⚠️ Modo teste (sandbox) — nenhum dinheiro real. Ativar produção é um passo separado, feito à parte.</div>
+            <div id="payment-status" class="eval-banner ok" hidden></div>
+            <form id="payment-form" class="card-form" style="max-width:640px">
+              <label>Access Token (teste)<input name="accessToken" type="password" maxlength="200" placeholder="TEST-..." autocomplete="new-password"><span class="field-hint">Obrigatório pra ligar. Use a chave de <strong>TESTE</strong> (começa com <code>TEST-</code>). Deixe em branco para manter a atual.</span></label>
+              <label>Public Key (teste)<input name="publicKey" type="text" maxlength="200" placeholder="TEST-..." autocomplete="off"></label>
+              <label>Webhook Secret (opcional)<input name="webhookSecret" type="password" maxlength="200" placeholder="opcional — dá pra ligar depois" autocomplete="new-password"><span class="field-hint">Opcional. Deixe em branco para manter a atual.</span></label>
+              <button class="btn form-btn" type="submit" id="payment-save">Salvar pagamento</button>
+              <p class="msg" id="payment-msg" role="status"></p>
+            </form>
+            <p class="note small">🔒 O Access Token e o Webhook Secret são <strong>segredos</strong>: vão direto pro servidor (write-only, nunca voltam pro painel). Assim que você salvar um token de teste, a loja liga o checkout automaticamente.</p>
+          </div>
         </div>
 
         <!-- API (admin) -->
@@ -589,6 +604,6 @@
   </div>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=25"></script>
+  <script src="/painel.js?v=26"></script>
 </body>
 </html>

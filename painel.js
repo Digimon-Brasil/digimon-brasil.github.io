@@ -47,6 +47,7 @@
     if (name === "caixa" && !financeLoaded) loadFinanceSummary();
     if (name === "smtp" && !smtpLoaded) loadSmtpConfig();
     if ((name === "config" || name === "downloads") && !websiteSettingsLoaded) loadWebsiteSettings();
+    if (name === "config" && !paymentLoaded) loadPaymentConfig();
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -218,6 +219,7 @@
   let accountsLoaded = false, charsAdminLoaded = false, accountsLoading = false, charsAdminLoading = false;
   let ordersLoaded = false, ordersLoading = false, financeLoaded = false, financeLoading = false;
   let smtpLoaded = false;
+  let paymentLoaded = false;
   function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
   function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("pt-BR"); }
   function fmtNum(n) { return Number(n || 0).toLocaleString("pt-BR"); }
@@ -500,6 +502,71 @@
       f.elements.password.value = ""; // limpa a senha digitada do campo
       m.textContent = "Configuração salva."; m.className = "msg ok";
       loadSmtpConfig();
+    } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
+  }
+
+  // ---- Pagamento (Mercado Pago) — sandbox, write-only -------------------
+  // Contrato (sessão principal): GET /api/admin/payment (admin, Access) →
+  // {provider,publicKey,liveMode(false),accessTokenSet,webhookSecretSet,enabled}.
+  // Token/secret NUNCA voltam (use *Set pros banners). PUT {accessToken?,
+  // publicKey?,webhookSecret?} — token/secret vazios = mantém (write-only).
+  // Sucesso 204. Travas: só sandbox; token fora de TEST- → 400 not_test_key;
+  // liveMode:true → 400 live_blocked (o painel nunca manda). Produção é passo
+  // manual separado, nunca por aqui.
+  function paymentStatus(text, ok) {
+    const el = $("payment-status"); if (!el) return;
+    if (!text) { el.hidden = true; return; }
+    el.hidden = false; el.textContent = text;
+    el.className = "eval-banner" + (ok ? " ok" : "");
+  }
+  function paymentPayload() {
+    const f = $("payment-form");
+    const p = { publicKey: (f.elements.publicKey.value || "").trim() };
+    const at = f.elements.accessToken.value;
+    if (at) p.accessToken = at; // vazio = mantém (write-only)
+    const ws = f.elements.webhookSecret.value;
+    if (ws) p.webhookSecret = ws; // vazio = mantém (write-only)
+    return p;
+  }
+  async function loadPaymentConfig() {
+    paymentLoaded = true;
+    const f = $("payment-form"); if (!f) return;
+    try {
+      const r = await apiFetch("/api/admin/payment");
+      if (!r.ok) { paymentStatus("", false); return; } // 401/403/404 → form em branco; salvar gateado
+      const s = await r.json().catch(() => ({}));
+      if (f.elements.publicKey) f.elements.publicKey.value = s.publicKey || "";
+      // token/secret nunca vêm do servidor: ficam em branco (write-only)
+      paymentStatus(
+        s.accessTokenSet
+          ? ("Modo teste (sandbox) · token configurado" + (s.enabled ? " · loja ligada" : " · loja ainda não ligada"))
+          : "Ainda não configurado — cole o Access Token de teste e salve.",
+        !!(s.accessTokenSet && s.enabled)
+      );
+    } catch { paymentStatus("", false); } // gate do Access → sem status; o salvar mostra o convite
+  }
+  async function submitPayment(e) {
+    e.preventDefault();
+    const f = $("payment-form"), m = $("payment-msg");
+    const at = (f.elements.accessToken.value || "").trim();
+    if (at && !/^TEST-/.test(at)) { m.textContent = "Use a chave de TESTE do Mercado Pago (começa com TEST-)."; m.className = "msg err"; return; }
+    m.textContent = "Salvando…"; m.className = "msg ok";
+    try {
+      const r = await apiFetch("/api/admin/payment", { method: "PUT", body: JSON.stringify(paymentPayload()) });
+      if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo para salvar."; m.className = "msg err"; return; }
+      if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin) para salvar."; m.className = "msg err"; return; }
+      if (r.status === 404 || r.status === 501) { m.textContent = "Salvar indisponível (falta o endpoint /api/admin/payment)."; m.className = "msg err"; return; }
+      if (!r.ok) {
+        const b = await r.json().catch(() => ({}));
+        const msg = b.code === "not_test_key" ? "Use a chave de TESTE do Mercado Pago (começa com TEST-)."
+          : b.code === "live_blocked" ? "O painel só configura o modo teste (sandbox). Produção é um passo à parte."
+          : b.code === "invalid" ? "Dados inválidos — confira as chaves."
+          : (b.error || "Não foi possível salvar.");
+        m.textContent = msg; m.className = "msg err"; return;
+      }
+      f.elements.accessToken.value = ""; f.elements.webhookSecret.value = ""; // limpa segredos digitados
+      m.textContent = "Pagamento salvo."; m.className = "msg ok";
+      loadPaymentConfig();
     } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
   }
 
@@ -1337,6 +1404,8 @@
     // SMTP: senha nunca é pré-preenchida (write-only). Salvar e testar vão só pro servidor.
     const smtpForm = $("smtp-form");
     if (smtpForm) smtpForm.addEventListener("submit", submitSmtp);
+    const paymentForm = $("payment-form");
+    if (paymentForm) paymentForm.addEventListener("submit", submitPayment);
     const smtpTest = $("smtp-test");
     if (smtpTest) {
       smtpTest.addEventListener("click", async () => {

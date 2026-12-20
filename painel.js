@@ -253,6 +253,13 @@
     return 0;
   };
   const pkgName = (p) => (p && p.name) ? p.name : (p && p.cash ? p.cash + " Cash" : "Pacote");
+  // bonus do contrato real vem como STRING ("+10%") ou null; o preview usa número.
+  function pkgBonusText(p) {
+    if (!p || p.bonus == null || p.bonus === "") return "";
+    if (typeof p.bonus === "number") return p.bonus > 0 ? "+" + p.bonus + " de bônus" : "";
+    const s = String(p.bonus).trim();
+    return s ? (/^[+-]?\d/.test(s) ? "Bônus " + s : s) : "";
+  }
 
   function storeBanner(text) {
     const b = $("store-banner"); if (!b) return;
@@ -282,7 +289,7 @@
       const ic = document.createElement("div"); ic.className = "pkg-ic"; ic.textContent = "🪙"; card.append(ic);
       const h = document.createElement("h3"); h.textContent = pkgName(p); card.append(h);
       if (p.description) { const d = document.createElement("div"); d.className = "pkg-desc"; d.textContent = p.description; card.append(d); }
-      if (p.bonus) { const b = document.createElement("div"); b.className = "pkg-bonus"; b.textContent = "+" + p.bonus + " de bônus"; card.append(b); }
+      const bt = pkgBonusText(p); if (bt) { const b = document.createElement("div"); b.className = "pkg-bonus"; b.textContent = bt; card.append(b); }
       const price = document.createElement("div"); price.className = "pkg-price"; price.textContent = BRL(pkgPrice(p)); card.append(price);
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn form-btn"; btn.textContent = "Comprar";
       btn.addEventListener("click", () => openCheckout(p));

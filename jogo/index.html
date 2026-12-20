@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O jogo — Digital Brazukas</title>
+  <meta name="description" content="Digital Brazukas é um MMORPG de Digimon brasileiro, gratuito e feito por fãs. Encontre seu parceiro, evolua e viva sua aventura no Mundo Digital.">
+  <meta name="theme-color" content="#03112B">
+  <meta property="og:title" content="O jogo — Digital Brazukas">
+  <meta property="og:description" content="MMORPG de Digimon brasileiro, gratuito e feito por fãs. Encontre seu parceiro, evolua e viva sua aventura no Mundo Digital.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://digitalbrazukas.com/jogo">
+  <meta property="og:site_name" content="Digital Brazukas">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://digitalbrazukas.com/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://digitalbrazukas.com/jogo">
+  <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/home.css?v=4">
+  <style>
+    /* Página "O jogo" — escopado, reusa os tokens do home.css */
+    .jg-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border-soft); }
+    .jg-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 32%; opacity: .34; }
+    .jg-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,15,38,.55) 0%, rgba(2,15,38,.82) 62%, var(--page-bg) 100%); }
+    .jg-hero-inner { position: relative; padding: 68px 0 72px; max-width: 760px; }
+    .jg-hero h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.02; color: var(--text); margin: 0 0 16px; }
+    .jg-hero h1 .accent { color: var(--orange); }
+    .jg-lead { color: var(--body-text); font-size: clamp(1rem, 1.6vw, 1.18rem); line-height: 1.6; margin: 0 0 26px; }
+    .jg-hero-cta { display: flex; flex-wrap: wrap; gap: 14px; }
+    .jg-hero-cta .btn { padding: 13px 26px; font-size: 1.1rem; }
+
+    .jg-section { padding: 56px 0; }
+    .jg-section + .jg-section { border-top: 1px solid var(--border-soft); }
+    .jg-head { max-width: 680px; margin: 0 0 34px; }
+    .jg-head h2 { font-family: "Inter", sans-serif; font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem); color: var(--text); margin: 0 0 10px; }
+    .jg-head p { color: var(--muted); margin: 0; line-height: 1.55; }
+
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feat-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 24px 22px; transition: border-color .14s ease, transform .1s ease; }
+    .feat-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .feat-ic { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; background: rgba(33,231,247,.1); border: 1px solid rgba(33,231,247,.28); margin-bottom: 16px; }
+    .feat-ic svg { width: 26px; height: 26px; stroke: var(--cyan); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feat-card h3 { margin: 0 0 8px; font-size: 1.14rem; color: var(--text); }
+    .feat-card p { margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.55; }
+
+    .partners { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+    .partner { text-align: center; }
+    .partner img { width: 100%; max-width: 128px; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 1px solid var(--border-soft); background: var(--surface-2); }
+    .partner span { display: block; margin-top: 10px; color: var(--body-text); font-weight: 600; font-size: .95rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+    .step { position: relative; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 26px 22px 22px; }
+    .step::before { counter-increment: step; content: counter(step); position: absolute; top: -16px; left: 22px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.2rem; color: #fff; background: linear-gradient(180deg, var(--orange-top), var(--orange-bottom)); }
+    .step h3 { margin: 10px 0 8px; font-size: 1.12rem; color: var(--text); }
+    .step p { margin: 0 0 14px; color: var(--muted); font-size: .96rem; line-height: 1.55; }
+    .step a { color: var(--cyan); font-weight: 600; font-size: .95rem; }
+
+    @media (max-width: 900px) {
+      .feat-grid, .steps { grid-template-columns: repeat(2, 1fr); }
+      .partners { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .feat-grid, .steps { grid-template-columns: 1fr; }
+      .partners { grid-template-columns: repeat(2, 1fr); }
+      .jg-hero-inner { padding: 48px 0 52px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      </a>
+      <span class="sep" aria-hidden="true"></span>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="/">Início</a>
+        <a href="/jogo" aria-current="page">O jogo</a>
+        <a href="/#novidades">Novidades</a>
+        <a href="/guias">Guias</a>
+        <a class="nav-discord" id="nav-comunidade" href="/#novidades">Comunidade</a>
+      </nav>
+      <div class="header-right">
+        <a class="enter" href="/painel">Entrar</a>
+        <a class="btn btn-primary header-cta" href="/cadastro">CRIAR CONTA</a>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Intro -->
+    <section class="jg-hero">
+      <img class="jg-hero-bg" src="/assets/hero-digital-world.png" alt="" aria-hidden="true" width="2178" height="726">
+      <div class="jg-hero-shade" aria-hidden="true"></div>
+      <div class="container">
+        <div class="jg-hero-inner">
+          <p class="eyebrow">O jogo</p>
+          <h1>Sua aventura no <span class="accent">Mundo Digital.</span></h1>
+          <p class="jg-lead">
+            Digital Brazukas é um MMORPG de Digimon brasileiro, gratuito e feito por fãs.
+            Encontre seu parceiro, evolua lado a lado, explore o Mundo Digital e viva a sua
+            própria história — do seu jeito, com a galera.
+          </p>
+          <div class="jg-hero-cta">
+            <a class="btn btn-primary" href="/download">JOGAR GRÁTIS</a>
+            <a class="btn btn-ghost" href="/guias">GUIA DO INICIANTE</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- O que você vai viver -->
+    <section class="jg-section">
+      <div class="container">
+        <div class="jg-head">
+          <h2>O que você vai viver</h2>
+          <p>Um mundo aberto de Digimon pra explorar, evoluir e enfrentar outros Tamers.</p>
+        </div>
+        <div class="feat-grid">
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg></span>
+            <h3>Seu parceiro Digimon</h3>
+            <p>Escolha seu primeiro Digimon e cresça junto com ele. Cada parceiro tem a sua linha de evolução e o seu jeito de lutar.</p>
+          </article>
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z"/></svg></span>
+            <h3>Digievolução</h3>
+            <p>Evolua do estágio Rookie às formas Mega e além. Fique mais forte e desbloqueie novas formas conforme avança.</p>
+          </article>
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span>
+            <h3>Scan e coleção</h3>
+            <p>Enfrente Digimons selvagens, colete os dados deles e desbloqueie novos parceiros pra montar a sua equipe.</p>
+          </article>
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 3l6.5 6.5-4 4-6.5-6.5zM9.5 8L3 14.5 6.5 18 13 11.5M4 20l2.5-2.5"/></svg></span>
+            <h3>Batalhas entre Tamers</h3>
+            <p>Teste as suas evoluções contra outros jogadores e mostre quem é que manda no Mundo Digital.</p>
+          </article>
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6-9 6-9-6z"/><path d="M3 10v5l9 6 9-6v-5"/></svg></span>
+            <h3>Dungeons e chefes</h3>
+            <p>Reúna um grupo, encare dungeons e enfrente chefes poderosos atrás de recompensas e evoluções raras.</p>
+          </article>
+          <article class="feat-card">
+            <span class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 5a3 3 0 010 6M21 20a6 6 0 00-5-5.9"/></svg></span>
+            <h3>Comunidade brasileira</h3>
+            <p>Servidor BR, tudo em português, com a galera no Discord, eventos e staff presente pra te ajudar.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parceiros -->
+    <section class="jg-section">
+      <div class="container">
+        <div class="jg-head">
+          <h2>Parceiros que te esperam</h2>
+          <p>Dos primeiros Rookies às evoluções lendárias — alguns dos Digimon que você vai encontrar na sua jornada.</p>
+        </div>
+        <div class="partners">
+          <div class="partner"><img src="/assets/digimon-agumon.png" alt="Agumon"><span>Agumon</span></div>
+          <div class="partner"><img src="/assets/digimon-gabumon.png" alt="Gabumon"><span>Gabumon</span></div>
+          <div class="partner"><img src="/assets/digimon-patamon.png" alt="Patamon"><span>Patamon</span></div>
+          <div class="partner"><img src="/assets/digimon-biyomon.png" alt="Biyomon"><span>Biyomon</span></div>
+          <div class="partner"><img src="/assets/digimon-garurumon.png" alt="Garurumon"><span>Garurumon</span></div>
+          <div class="partner"><img src="/assets/digimon-wargreymon.png" alt="WarGreymon"><span>WarGreymon</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Como começar -->
+    <section class="jg-section">
+      <div class="container">
+        <div class="jg-head">
+          <h2>Como começar</h2>
+          <p>Três passos e você já está no Mundo Digital. É de graça.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <h3>Crie sua conta</h3>
+            <p>Leva um minuto. Só precisa de um usuário, um e-mail e uma senha.</p>
+            <a href="/cadastro">Criar conta →</a>
+          </div>
+          <div class="step">
+            <h3>Baixe o jogo</h3>
+            <p>Baixe o cliente, extraia numa pasta sem acento e rode o launcher.</p>
+            <a href="/download">Ir para o download →</a>
+          </div>
+          <div class="step">
+            <h3>Entre e jogue</h3>
+            <p>Faça login, escolha seu parceiro e comece a sua aventura.</p>
+            <a href="/guias">Ver o guia do iniciante →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Callout final -->
+    <section class="callout">
+      <div class="container">
+        <div class="callout-inner">
+          <p class="callout-text">Todo grande Tamer começa com um parceiro.</p>
+          <span class="sep" aria-hidden="true"></span>
+          <a class="btn btn-primary" href="/cadastro">CRIAR MINHA CONTA</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <img class="foot-logo" src="/assets/logo-digital-brazukas.png" alt="Digital Brazukas" width="2172" height="724">
+      <p>Projeto de fãs, sem fins lucrativos e sem vínculo com os detentores da marca Digimon. "Digimon" e marcas relacionadas pertencem aos seus respectivos donos.</p>
+    </div>
+  </footer>
+
+  <script src="/config.js?v=3"></script>
+  <script>
+    (function () {
+      var t = document.getElementById("nav-toggle"), n = document.getElementById("nav");
+      if (t && n) t.addEventListener("click", function () {
+        var o = n.classList.toggle("open"); t.setAttribute("aria-expanded", o ? "true" : "false");
+      });
+      var cfg = window.DMB_CONFIG || {};
+      if (cfg.DISCORD_URL) {
+        var c = document.getElementById("nav-comunidade");
+        if (c) { c.href = cfg.DISCORD_URL; c.target = "_blank"; c.rel = "noopener"; }
+      }
+    })();
+  </script>
+</body>
+</html>

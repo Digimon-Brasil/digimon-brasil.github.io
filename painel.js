@@ -45,6 +45,7 @@
     if (name === "loja" && !storeAdminLoaded) loadAdminStore();
     if (name === "pedidos" && !ordersLoaded) loadAdminOrders();
     if (name === "caixa" && !financeLoaded) loadFinanceSummary();
+    if (name === "smtp" && !smtpLoaded) loadSmtpConfig();
     if ((name === "config" || name === "downloads") && !websiteSettingsLoaded) loadWebsiteSettings();
   }
 
@@ -216,6 +217,7 @@
   // liberar os endpoints de escrita — por isso a coluna Ações segue vazia.
   let accountsLoaded = false, charsAdminLoaded = false, accountsLoading = false, charsAdminLoading = false;
   let ordersLoaded = false, ordersLoading = false, financeLoaded = false, financeLoading = false;
+  let smtpLoaded = false;
   function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
   function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("pt-BR"); }
   function tableState(tbodyId, stateId, cols, text) {
@@ -434,6 +436,68 @@
       });
     } catch { setKpiSoon(); accessGateState("caixa-tbody", "caixa-state", 4, loadFinanceSummary); }
     finally { financeLoading = false; }
+  }
+
+  // ---- Website: Servidor SMTP (admin) -----------------------------------
+  // Contrato PROPOSTO à principal: GET /api/admin/smtp (admin, Access) →
+  // { host, port, security:"ssl"|"starttls"|"none", user, from, passwordSet }
+  // — NUNCA retorna a senha. PUT /api/admin/smtp { host, port, security, user,
+  // from, password? } — senha vazia/omitida = mantém a atual (write-only).
+  // POST /api/admin/smtp/test envia um e-mail de teste. A senha é segredo:
+  // só vai pro servidor (arquivo restrito) e nunca volta pro painel.
+  function smtpStatus(text, ok) {
+    const el = $("smtp-status"); if (!el) return;
+    if (!text) { el.hidden = true; return; }
+    el.hidden = false; el.textContent = text;
+    el.className = "eval-banner" + (ok ? " ok" : "");
+  }
+  function smtpPayload() {
+    const f = $("smtp-form");
+    const p = {
+      host: (f.elements.host.value || "").trim(),
+      port: Number(f.elements.port.value) || null,
+      security: f.elements.security.value || "ssl",
+      user: (f.elements.user.value || "").trim(),
+      from: (f.elements.from.value || "").trim(),
+    };
+    const pw = f.elements.password.value;
+    if (pw) p.password = pw; // vazio = mantém a senha atual (write-only)
+    return p;
+  }
+  async function loadSmtpConfig() {
+    smtpLoaded = true;
+    const f = $("smtp-form"); if (!f) return;
+    try {
+      const r = await apiFetch("/api/admin/smtp");
+      if (!r.ok) { smtpStatus("", false); return; } // 401/403/404 → form em branco; salvar gateado
+      const s = await r.json().catch(() => ({}));
+      if (f.elements.host) f.elements.host.value = s.host || "";
+      if (f.elements.port) f.elements.port.value = s.port != null ? s.port : "";
+      if (f.elements.security) f.elements.security.value = s.security || "ssl";
+      if (f.elements.user) f.elements.user.value = s.user || "";
+      if (f.elements.from) f.elements.from.value = s.from || "";
+      // a senha nunca vem do servidor: deixa em branco (write-only)
+      const configured = s.host && s.port;
+      smtpStatus(
+        configured ? ("Configuração salva · " + (s.passwordSet ? "senha configurada" : "sem senha ainda")) : "Ainda não configurado — preencha e salve.",
+        !!(configured && s.passwordSet)
+      );
+    } catch { smtpStatus("", false); } // gate do Access → sem status; o salvar mostra o convite
+  }
+  async function submitSmtp(e) {
+    e.preventDefault();
+    const f = $("smtp-form"), m = $("smtp-msg");
+    m.textContent = "Salvando…"; m.className = "msg ok";
+    try {
+      const r = await apiFetch("/api/admin/smtp", { method: "PUT", body: JSON.stringify(smtpPayload()) });
+      if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo para salvar."; m.className = "msg err"; return; }
+      if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin) para salvar."; m.className = "msg err"; return; }
+      if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint /api/admin/smtp)."; m.className = "msg err"; return; }
+      if (!r.ok) { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Não foi possível salvar."; m.className = "msg err"; return; }
+      f.elements.password.value = ""; // limpa a senha digitada do campo
+      m.textContent = "Configuração salva."; m.className = "msg ok";
+      loadSmtpConfig();
+    } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
   }
 
   // ---- Moderação de contas (admin) --------------------------------------
@@ -1243,25 +1307,23 @@
     if (dlForm && cfg.DOWNLOAD_URL && dlForm.elements.downloadUrl) dlForm.elements.downloadUrl.value = cfg.DOWNLOAD_URL;
     bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings", "Downloads salvos.", true);
 
-    // SMTP: no secret is prefilled. Save and test go to the server only.
-    bindSettingsForm("smtp-form", "smtp-msg", "/api/admin/smtp", "SMTP salvo.");
+    // SMTP: senha nunca é pré-preenchida (write-only). Salvar e testar vão só pro servidor.
+    const smtpForm = $("smtp-form");
+    if (smtpForm) smtpForm.addEventListener("submit", submitSmtp);
     const smtpTest = $("smtp-test");
     if (smtpTest) {
       smtpTest.addEventListener("click", async () => {
         const m = $("smtp-msg"); m.textContent = "Enviando teste…"; m.className = "msg ok";
-        const f = $("smtp-form"); const payload = {};
-        new FormData(f).forEach((v, k) => (payload[k] = v));
-        payload.SMTP_TLS = f.elements.SMTP_TLS.checked;
         try {
           const r = await apiFetch("/api/admin/smtp/test", {
             method: "POST",
-            body: JSON.stringify(payload)
+            body: JSON.stringify(smtpPayload())
           });
           if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo."; m.className = "msg err"; }
           else if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin)."; m.className = "msg err"; }
           else if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
           else if (r.ok) { m.textContent = "E-mail de teste enviado. Confira a caixa de entrada."; m.className = "msg ok"; }
-          else { m.textContent = "Falha ao enviar o teste. Confira os dados."; m.className = "msg err"; }
+          else { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Falha ao enviar o teste. Confira os dados."; m.className = "msg err"; }
         } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
       });
     }

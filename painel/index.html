@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=13">
+  <link rel="stylesheet" href="/style.css?v=14">
 </head>
 <body class="panel-body">
 
@@ -481,21 +481,29 @@
         <!-- Website > Servidor SMTP (admin) -->
         <div class="tab" data-tab="smtp" hidden>
           <h2>Servidor SMTP <span class="pill">admin</span></h2>
-          <p class="section-sub">Configuração de e-mail do servidor — usada na recuperação de senha e avisos.</p>
+          <p class="section-sub">Configure o servidor que envia os e-mails de recuperação de senha. A senha fica em um arquivo de acesso restrito no servidor e <strong>nunca é exibida de novo</strong>.</p>
+          <div id="smtp-status" class="eval-banner ok" hidden></div>
           <form id="smtp-form" class="card-form" style="max-width:640px">
-            <label>Servidor (host)<input name="SMTP_HOST" type="text" maxlength="120" placeholder="ex.: smtp.gmail.com"></label>
-            <label>Porta<input name="SMTP_PORT" type="number" min="1" max="65535" placeholder="587"></label>
-            <label>Usuário<input name="SMTP_USER" type="text" maxlength="160" placeholder="ex.: no-reply@seudominio.com" autocomplete="off"></label>
-            <label>Senha<input name="SMTP_PASS" type="password" maxlength="200" placeholder="•••••••• (fica só no servidor)" autocomplete="new-password"></label>
-            <label>Remetente (From)<input name="SMTP_FROM" type="text" maxlength="160" placeholder="Digital Brazukas &lt;no-reply@seudominio.com&gt;"></label>
-            <label class="check-row"><input name="SMTP_TLS" type="checkbox" checked> Usar TLS/STARTTLS</label>
+            <label>Servidor SMTP<input name="host" type="text" maxlength="120" placeholder="ex.: smtp.hostinger.com" autocomplete="off"></label>
+            <label>Porta<input name="port" type="number" min="1" max="65535" placeholder="465"></label>
+            <label>Segurança da conexão
+              <select name="security">
+                <option value="ssl">SSL/TLS</option>
+                <option value="starttls">STARTTLS</option>
+                <option value="none">Nenhuma</option>
+              </select>
+            </label>
+            <label>Usuário SMTP<input name="user" type="text" maxlength="160" placeholder="ex.: no-reply@seudominio.com" autocomplete="off"></label>
+            <label>E-mail remetente<input name="from" type="text" maxlength="160" placeholder="ex.: no-reply@seudominio.com"></label>
+            <label>Senha SMTP<input name="password" type="password" maxlength="200" placeholder="••••••••" autocomplete="new-password"><span class="field-hint">Deixe em branco para manter a senha atual.</span></label>
+            <p class="note small">Para Gmail, use <code>smtp.gmail.com</code>, porta 587 com STARTTLS, seu endereço completo como usuário e uma <strong>senha de app</strong>.</p>
             <div class="smtp-actions">
-              <button class="btn form-btn" type="submit" id="smtp-save">Salvar SMTP</button>
+              <button class="btn form-btn" type="submit" id="smtp-save">Salvar configuração</button>
               <button class="btn ghost-btn" type="button" id="smtp-test">Enviar e-mail de teste</button>
             </div>
             <p class="msg" id="smtp-msg" role="status"></p>
           </form>
-          <p class="note small">⚠️ A <strong>senha do SMTP é um segredo</strong>: ela vai direto para o servidor (endpoint <code>/api/admin/smtp</code>) e <strong>nunca fica salva no site</strong>. Enquanto o endpoint não existir, o salvar fica desativado.</p>
+          <p class="note small">🔒 A <strong>senha do SMTP é um segredo</strong>: vai direto para o servidor (endpoint <code>/api/admin/smtp</code>), fica num arquivo restrito e <strong>nunca volta pro painel</strong>. Enquanto o endpoint não existir, o salvar fica desativado.</p>
         </div>
 
         <!-- Financeiro: Gateways (admin) -->
@@ -581,6 +589,6 @@
   </div>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=22"></script>
+  <script src="/painel.js?v=23"></script>
 </body>
 </html>

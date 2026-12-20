@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=12">
+  <link rel="stylesheet" href="/style.css?v=13">
 </head>
 <body class="panel-body">
 
@@ -522,35 +522,35 @@
         <!-- Financeiro: Pedidos (admin) -->
         <div class="tab" data-tab="pedidos" hidden>
           <h2>Pedidos <span class="pill">admin</span></h2>
-          <div class="eval-banner">⚠️ Em avaliação — depende da decisão sobre monetização.</div>
+          <div class="eval-banner">ℹ️ Painel pronto. Os pedidos aparecem aqui automaticamente — só haverá pedidos quando um meio de pagamento for ativado (decisão futura).</div>
           <p class="section-sub">Compras/doações: status (pago, pendente, estornado) e entrega do item/premium.</p>
           <div class="admin-toolbar">
             <input id="pedidos-search" class="toolbar-input" type="search" placeholder="Buscar por jogador, item ou nº do pedido…" autocomplete="off">
-            <select class="toolbar-input toolbar-select" aria-label="Status" disabled><option>Todos os status</option><option>Pago</option><option>Pendente</option><option>Estornado</option></select>
+            <select id="pedidos-status" class="toolbar-input toolbar-select" aria-label="Status"><option value="">Todos os status</option><option value="paid">Pago</option><option value="pending">Pendente</option><option value="refunded">Estornado</option><option value="failed">Falhou</option></select>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Pedido</th><th>Jogador</th><th>Item</th><th>Valor</th><th>Gateway</th><th>Status</th><th>Data</th><th class="col-actions">Ações</th></tr></thead>
-              <tbody><tr class="table-state"><td colspan="8">Em avaliação — a lista de pedidos aparece aqui se/quando a monetização for ativada e o endpoint financeiro existir.</td></tr></tbody>
+              <tbody id="pedidos-tbody"><tr class="table-state"><td colspan="8" id="pedidos-state">Carregando…</td></tr></tbody>
             </table>
           </div>
-          <p class="note small">Ligado à loja (<code>Asset.CashShop</code>) e ao crédito de premium/silk na conta. Ações previstas: ver detalhe, reemitir entrega, estornar.</p>
+          <p class="note small">Ligado à loja do site (pacotes <code>Web.Product</code>) e ao crédito de Digimoedas/premium na conta. Ações previstas (futuro, com revisão): ver detalhe, reemitir entrega, estornar.</p>
         </div>
 
         <!-- Financeiro: Fluxo de caixa (admin) -->
         <div class="tab" data-tab="caixa" hidden>
           <h2>Fluxo de caixa <span class="pill">admin</span></h2>
-          <div class="eval-banner">⚠️ Em avaliação — depende da decisão sobre monetização.</div>
+          <div class="eval-banner">ℹ️ Painel pronto. Os números preenchem sozinhos quando houver pedidos pagos (depende de ativar um pagamento).</div>
           <p class="section-sub">Entradas por período, por gateway e por item.</p>
           <div class="info-grid">
-            <div><span>Entradas (mês)</span><strong class="soon">em breve</strong></div>
-            <div><span>Pedidos pagos (mês)</span><strong class="soon">em breve</strong></div>
-            <div><span>Ticket médio</span><strong class="soon">em breve</strong></div>
+            <div><span>Entradas (mês)</span><strong id="fin-revenue" class="soon">em breve</strong></div>
+            <div><span>Pedidos pagos (mês)</span><strong id="fin-orders" class="soon">em breve</strong></div>
+            <div><span>Ticket médio</span><strong id="fin-ticket" class="soon">em breve</strong></div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Período</th><th>Entradas</th><th>Pedidos pagos</th><th>Ticket médio</th></tr></thead>
-              <tbody><tr class="table-state"><td colspan="4">Em avaliação — os relatórios consolidados aparecem aqui quando o módulo financeiro for ativado.</td></tr></tbody>
+              <tbody id="caixa-tbody"><tr class="table-state"><td colspan="4" id="caixa-state">Carregando…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -581,6 +581,6 @@
   </div>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=20"></script>
+  <script src="/painel.js?v=21"></script>
 </body>
 </html>

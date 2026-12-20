@@ -43,6 +43,8 @@
     if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
     if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
     if (name === "loja" && !storeAdminLoaded) loadAdminStore();
+    if (name === "pedidos" && !ordersLoaded) loadAdminOrders();
+    if (name === "caixa" && !financeLoaded) loadFinanceSummary();
     if ((name === "config" || name === "downloads") && !websiteSettingsLoaded) loadWebsiteSettings();
   }
 
@@ -213,6 +215,7 @@
   // Ações de escrita (banir/resetar/nível) só entram depois que a auditoria
   // liberar os endpoints de escrita — por isso a coluna Ações segue vazia.
   let accountsLoaded = false, charsAdminLoaded = false, accountsLoading = false, charsAdminLoading = false;
+  let ordersLoaded = false, ordersLoading = false, ordersAll = [], financeLoaded = false, financeLoading = false;
   function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
   function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("pt-BR"); }
   function tableState(tbodyId, stateId, cols, text) {
@@ -337,6 +340,107 @@
       });
     } catch { accessGateState("chars-tbody", "chars-state", 6, () => loadAdminCharacters(q)); }
     finally { charsAdminLoading = false; }
+  }
+
+  // ---- Financeiro: Pedidos (admin, somente leitura) ---------------------
+  // Contrato PROPOSTO à sessão principal: GET /api/admin/orders (gate Access +
+  // admin 25) → [{ id, createdAt, playerUsername, productName, priceCents,
+  // gateway, status:"paid"|"pending"|"refunded"|"failed", deliveredAt|null }].
+  // Busca e filtro de status são client-side sobre a lista. Só leitura por ora;
+  // ações (reemitir entrega, estornar) e liga/desliga de gateway ficam pra
+  // depois, com revisão de segurança. Sem endpoint ainda → cai no gate (Access)
+  // ou em "nenhum pedido"; o painel fica pronto e popula sozinho quando houver.
+  const ORDER_STATUS = {
+    paid: { t: "Pago", c: "on" },
+    pending: { t: "Pendente", c: "warn" },
+    refunded: { t: "Estornado", c: "muted" },
+    failed: { t: "Falhou", c: "off" },
+  };
+  function statusBadge(status) {
+    const s = ORDER_STATUS[status] || { t: status || "—", c: "muted" };
+    const b = document.createElement("span");
+    b.className = "badge " + s.c; b.textContent = s.t;
+    return b;
+  }
+  async function loadAdminOrders() {
+    if (ordersLoading) return;
+    ordersLoading = true; ordersLoaded = true;
+    tableState("pedidos-tbody", "pedidos-state", 8, "Carregando…");
+    try {
+      const r = await apiFetch("/api/admin/orders");
+      if (r.status === 401) { tableState("pedidos-tbody", "pedidos-state", 8, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("pedidos-tbody", "pedidos-state", 8, "Acesso restrito a administradores."); return; }
+      if (r.status === 404) { tableState("pedidos-tbody", "pedidos-state", 8, "O módulo de pedidos ainda não foi ativado no servidor."); return; }
+      if (!r.ok) { tableState("pedidos-tbody", "pedidos-state", 8, "Não foi possível carregar os pedidos agora."); return; }
+      const list = await r.json().catch(() => []);
+      ordersAll = Array.isArray(list) ? list : [];
+      renderOrders();
+    } catch { accessGateState("pedidos-tbody", "pedidos-state", 8, loadAdminOrders); }
+    finally { ordersLoading = false; }
+  }
+  function renderOrders() {
+    const tb = $("pedidos-tbody"); if (!tb) return;
+    const q = (($("pedidos-search") || {}).value || "").trim().toLowerCase();
+    const st = (($("pedidos-status") || {}).value || "");
+    let rows = ordersAll;
+    if (st) rows = rows.filter((o) => (o.status || "") === st);
+    if (q) rows = rows.filter((o) =>
+      String(o.id == null ? "" : o.id).toLowerCase().includes(q) ||
+      String(o.playerUsername || "").toLowerCase().includes(q) ||
+      String(o.productName || "").toLowerCase().includes(q));
+    if (rows.length === 0) {
+      tableState("pedidos-tbody", "pedidos-state", 8,
+        ordersAll.length === 0 ? "Nenhum pedido ainda." : "Nenhum pedido para este filtro.");
+      return;
+    }
+    tb.textContent = "";
+    rows.forEach((o) => {
+      const tr = document.createElement("tr");
+      cell(tr, o.id != null ? "#" + o.id : "—");
+      cell(tr, o.playerUsername);
+      cell(tr, o.productName);
+      cell(tr, brlFromCents(o.priceCents));
+      cell(tr, o.gateway, "muted-cell");
+      const stTd = document.createElement("td"); stTd.append(statusBadge(o.status)); tr.append(stTd);
+      cell(tr, fmtDate(o.createdAt));
+      cell(tr, "—", "muted-cell col-actions");
+      tb.append(tr);
+    });
+  }
+
+  // ---- Financeiro: Fluxo de caixa (admin, somente leitura) --------------
+  // Contrato PROPOSTO: GET /api/admin/finance/summary?period=month →
+  // { revenueCents, paidOrders, avgTicketCents, rows:[{ period, revenueCents,
+  // paidOrders, avgTicketCents }] }. Só leitura; preenche os cartões + tabela.
+  function setKpi(id, text) { const el = $(id); if (el) { el.textContent = text; el.classList.remove("soon"); } }
+  function setKpiSoon() { ["fin-revenue", "fin-orders", "fin-ticket"].forEach((id) => { const el = $(id); if (el) { el.textContent = "em breve"; el.classList.add("soon"); } }); }
+  async function loadFinanceSummary() {
+    if (financeLoading) return;
+    financeLoading = true; financeLoaded = true;
+    tableState("caixa-tbody", "caixa-state", 4, "Carregando…");
+    try {
+      const r = await apiFetch("/api/admin/finance/summary?period=month");
+      if (r.status === 401) { tableState("caixa-tbody", "caixa-state", 4, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("caixa-tbody", "caixa-state", 4, "Acesso restrito a administradores."); return; }
+      if (r.status === 404) { tableState("caixa-tbody", "caixa-state", 4, "O módulo financeiro ainda não foi ativado no servidor."); return; }
+      if (!r.ok) { tableState("caixa-tbody", "caixa-state", 4, "Não foi possível carregar o fluxo de caixa agora."); return; }
+      const s = await r.json().catch(() => ({}));
+      setKpi("fin-revenue", brlFromCents(s.revenueCents));
+      setKpi("fin-orders", s.paidOrders != null ? String(s.paidOrders) : "0");
+      setKpi("fin-ticket", brlFromCents(s.avgTicketCents));
+      const rows = Array.isArray(s.rows) ? s.rows : [];
+      if (rows.length === 0) { tableState("caixa-tbody", "caixa-state", 4, "Sem movimentação ainda."); return; }
+      const tb = $("caixa-tbody"); tb.textContent = "";
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        cell(tr, row.period);
+        cell(tr, brlFromCents(row.revenueCents));
+        cell(tr, row.paidOrders != null ? String(row.paidOrders) : "0");
+        cell(tr, brlFromCents(row.avgTicketCents));
+        tb.append(tr);
+      });
+    } catch { setKpiSoon(); accessGateState("caixa-tbody", "caixa-state", 4, loadFinanceSummary); }
+    finally { financeLoading = false; }
   }
 
   // ---- Moderação de contas (admin) --------------------------------------
@@ -1248,6 +1352,12 @@
     const lojaSearch = $("loja-search");
     if (lojaSearch) lojaSearch.addEventListener("input", () =>
       degrade("loja-state", "A busca fica ativa quando os itens forem carregados do servidor."));
+
+    // Financeiro: Pedidos — busca e filtro de status (client-side sobre a lista)
+    const pedidosSearch = $("pedidos-search");
+    if (pedidosSearch) pedidosSearch.addEventListener("input", debounce(renderOrders, 200));
+    const pedidosStatus = $("pedidos-status");
+    if (pedidosStatus) pedidosStatus.addEventListener("change", renderOrders);
 
     // Financeiro: botões de ativar gateway (em avaliação — nada liga ainda)
     document.querySelectorAll("[data-gw]").forEach((btn) => btn.addEventListener("click", () => {

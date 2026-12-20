@@ -921,12 +921,15 @@
   const ROLE_LEVEL = { player: 0, moderator: 21, gm: 24, admin: 25 };
   function levelNum(a) {
     if (!a) return 0;
+    // accessLevelNum (numérico) entra no GET num deploy futuro — usa quando vier.
+    if (typeof a.accessLevelNum === "number" && Number.isFinite(a.accessLevelNum)) return a.accessLevelNum;
+    // Hoje accessLevel vem como texto (enum "Administrator" etc.) → cai no role-map.
     const raw = a.accessLevel;
     if (typeof raw === "number" && Number.isFinite(raw)) return raw;
     if (typeof raw === "string" && raw.trim() !== "" && Number.isFinite(Number(raw))) return Number(raw);
     return ROLE_LEVEL[a.role] != null ? ROLE_LEVEL[a.role] : 0;
   }
-  function acctId(a) { return a && (a.id != null ? a.id : a.accountId); }
+  function acctId(a) { return a && a.id; }
 
   function greetingFor(name) {
     const h = new Date().getHours();

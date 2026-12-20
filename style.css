@@ -339,3 +339,7 @@ code { background: var(--surface-deep); border: 1px solid var(--border-soft); bo
 .modal-actions .btn { flex: 1; justify-content: center; }
 .btn.form-btn.danger { background: var(--bad); border-color: var(--bad); }
 .btn.form-btn.danger:hover { filter: brightness(1.08); }
+
+/* Bloco de valores de bootstrap (read-only) na aba Configurações */
+.bootstrap-info { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.bootstrap-info .info-grid { margin-top: 10px; }

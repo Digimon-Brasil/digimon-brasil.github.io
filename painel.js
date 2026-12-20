@@ -1047,6 +1047,7 @@
   // /api/admin/settings não existir (404) ou sem sessão do Access (401/403/
   // TypeError), mantém os valores do config.js; o Salvar é que revela o gate.
   let websiteSettingsLoaded = false;
+  let websiteSettings = {}; // último objeto do servidor; base do PUT (replace) para não apagar campos do outro form
   function applySettingsToForm(form, s) {
     if (!form || !s) return;
     Array.from(form.elements).forEach((el) => {
@@ -1060,8 +1061,9 @@
       const r = await apiFetch("/api/admin/settings");
       if (!r.ok) return; // mantém config.js; o Salvar mostra o estado real
       const s = await r.json().catch(() => null);
-      if (!s) return;
+      if (!s || typeof s !== "object") return;
       websiteSettingsLoaded = true;
+      websiteSettings = s;
       applySettingsToForm($("config-form"), s);
       applySettingsToForm($("downloads-form"), s);
     } catch { /* gate/offline: mantém os valores do config.js */ }
@@ -1078,11 +1080,11 @@
     if (cfgForm) {
       // Prefill imediato com o config.js (bootstrap); loadWebsiteSettings
       // sobrescreve com os valores do servidor quando o endpoint existir.
-      ["DISCORD_URL", "DOWNLOAD_URL", "API_URL", "ADMIN_PANEL_URL"].forEach((k) => {
-        const f = cfgForm.elements[k];
-        if (f && cfg[k]) f.value = cfg[k];
-      });
-      bindSettingsForm("config-form", "config-msg", "/api/admin/settings", "Configurações salvas.");
+      if (cfgForm.elements.discordUrl && cfg.DISCORD_URL) cfgForm.elements.discordUrl.value = cfg.DISCORD_URL;
+      if (cfgForm.elements.downloadUrl && cfg.DOWNLOAD_URL) cfgForm.elements.downloadUrl.value = cfg.DOWNLOAD_URL;
+      const apiEl = $("cfg-api-url"); if (apiEl) apiEl.textContent = api || cfg.API_URL || "(mesma origem)";
+      const admEl = $("cfg-admin-url"); if (admEl) admEl.textContent = cfg.ADMIN_PANEL_URL || "(não definido)";
+      bindSettingsForm("config-form", "config-msg", "/api/admin/settings", "Configurações salvas.", true);
     }
 
     // API tab
@@ -1103,14 +1105,18 @@
 
     // Form genérico de ajustes: PUT para um endpoint, degrada se ainda não
     // existir. Trata o gate do Access igual às abas de admin (401/403/TypeError).
-    function bindSettingsForm(formId, msgId, endpoint, okMsg) {
+    // Com mergeSettings, o PUT é replace do objeto COMPLETO (/api/admin/settings):
+    // mescla os campos deste form sobre o último objeto do servidor, para um
+    // form (Configurações) não apagar os campos do outro (Downloads).
+    function bindSettingsForm(formId, msgId, endpoint, okMsg, mergeSettings) {
       const f = $(formId); if (!f) return;
       const m = $(msgId);
       f.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const payload = {};
-        new FormData(f).forEach((v, k) => (payload[k] = v));
-        f.querySelectorAll('input[type="checkbox"]').forEach((c) => (payload[c.name] = c.checked));
+        const fields = {};
+        new FormData(f).forEach((v, k) => (fields[k] = v));
+        f.querySelectorAll('input[type="checkbox"]').forEach((c) => (fields[c.name] = c.checked));
+        const payload = mergeSettings ? Object.assign({}, websiteSettings, fields) : fields;
         m.textContent = "Salvando…"; m.className = "msg ok";
         try {
           const r = await apiFetch(endpoint, {
@@ -1121,6 +1127,12 @@
           if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin) para salvar."; m.className = "msg err"; return; }
           if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint " + endpoint + ")."; m.className = "msg err"; return; }
           if (!r.ok) { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Não foi possível salvar."; m.className = "msg err"; return; }
+          if (mergeSettings) {
+            const saved = await r.json().catch(() => payload);
+            websiteSettings = saved && typeof saved === "object" ? saved : payload;
+            applySettingsToForm($("config-form"), websiteSettings);
+            applySettingsToForm($("downloads-form"), websiteSettings);
+          }
           m.textContent = okMsg || "Salvo."; m.className = "msg ok";
         } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente salvar."; m.className = "msg err"; }
       });
@@ -1128,8 +1140,8 @@
 
     // Downloads: prefill client URL from config.js; save via settings endpoint.
     const dlForm = $("downloads-form");
-    if (dlForm && cfg.DOWNLOAD_URL && dlForm.elements.DOWNLOAD_URL) dlForm.elements.DOWNLOAD_URL.value = cfg.DOWNLOAD_URL;
-    bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings", "Downloads salvos.");
+    if (dlForm && cfg.DOWNLOAD_URL && dlForm.elements.downloadUrl) dlForm.elements.downloadUrl.value = cfg.DOWNLOAD_URL;
+    bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings", "Downloads salvos.", true);
 
     // SMTP: no secret is prefilled. Save and test go to the server only.
     bindSettingsForm("smtp-form", "smtp-msg", "/api/admin/smtp", "SMTP salvo.");

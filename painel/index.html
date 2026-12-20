@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=11">
+  <link rel="stylesheet" href="/style.css?v=12">
 </head>
 <body class="panel-body">
 
@@ -430,16 +430,21 @@
           <h2>Configurações do site <span class="pill">admin</span></h2>
           <p class="section-sub">Mude os ajustes do site sem editar arquivo na mão. Salvar grava no servidor e o site passa a ler de lá.</p>
           <form id="config-form" class="card-form">
-            <label>Convite do Discord<input name="DISCORD_URL" type="url" placeholder="https://discord.gg/..."></label>
-            <label>Link de download do cliente<input name="DOWNLOAD_URL" type="url" placeholder="https://..."></label>
-            <label>Endereço da API (para a VPS)<input name="API_URL" type="url" placeholder="https://api.seudominio.com"></label>
-            <label>URL do Painel Admin (staff)<input name="ADMIN_PANEL_URL" type="url" placeholder="http://127.0.0.1:41001"></label>
-            <label>Aviso no topo do site (MOTD)<input name="MOTD" type="text" maxlength="160" placeholder="Opcional: manutenção, evento, etc."></label>
-            <label class="check"><input name="MAINTENANCE" type="checkbox"> Modo manutenção (mostra aviso no site)</label>
+            <label>Convite do Discord<input name="discordUrl" type="url" placeholder="https://discord.gg/..."></label>
+            <label>Link de download do cliente<input name="downloadUrl" type="url" placeholder="https://..."></label>
+            <label>Aviso no topo do site (MOTD)<input name="motd" type="text" maxlength="160" placeholder="Opcional: manutenção, evento, etc."></label>
+            <label class="check"><input name="maintenance" type="checkbox"> Modo manutenção (mostra aviso no site)</label>
             <button class="btn" type="submit" id="config-save">Salvar configurações</button>
             <p class="msg" id="config-msg" role="status"></p>
           </form>
-          <p class="note small">Enquanto o endpoint <code>/api/admin/settings</code> não existir, isto mostra os valores atuais do <code>config.js</code> e o salvar fica desativado.</p>
+          <div class="bootstrap-info">
+            <p class="note small">Definido no arquivo de configuração do site (bootstrap) — o site precisa disso para achar a API, então não muda por aqui:</p>
+            <div class="info-grid">
+              <div><span>Endereço da API</span><strong id="cfg-api-url">—</strong></div>
+              <div><span>URL do Painel Admin (staff)</span><strong id="cfg-admin-url">—</strong></div>
+            </div>
+          </div>
+          <p class="note small">Enquanto o endpoint <code>/api/admin/settings</code> não existir, isto mostra os valores atuais e o salvar fica desativado.</p>
         </div>
 
         <!-- API (admin) -->
@@ -462,11 +467,11 @@
           <h2>Downloads <span class="pill">admin</span></h2>
           <p class="section-sub">Controle os links de download: cliente do jogo e ferramentas. A página pública <a href="/download" target="_blank" rel="noopener">/download</a> lê daqui.</p>
           <form id="downloads-form" class="card-form" style="max-width:640px">
-            <label>Cliente do jogo (link principal)<input name="DOWNLOAD_URL" type="url" placeholder="https://... (Google Drive, MEGA, torrent)"></label>
-            <label>Espelho/alternativo (opcional)<input name="DOWNLOAD_MIRROR" type="url" placeholder="https://..."></label>
-            <label>Tamanho do cliente (texto)<input name="DOWNLOAD_SIZE" type="text" maxlength="40" placeholder="ex.: ~24 GB"></label>
-            <label>Driver NVIDIA (link)<input name="DRIVER_NVIDIA" type="url" placeholder="https://www.nvidia.com/pt-br/geforce/drivers/"></label>
-            <label>Driver AMD/ATI (link)<input name="DRIVER_AMD" type="url" placeholder="https://www.amd.com/pt/support"></label>
+            <label>Cliente do jogo (link principal)<input name="downloadUrl" type="url" placeholder="https://... (Google Drive, MEGA, torrent)"></label>
+            <label>Espelho/alternativo (opcional)<input name="downloadMirror" type="url" placeholder="https://..."></label>
+            <label>Tamanho do cliente (texto)<input name="downloadSize" type="text" maxlength="40" placeholder="ex.: ~24 GB"></label>
+            <label>Driver NVIDIA (link)<input name="driverNvidia" type="url" placeholder="https://www.nvidia.com/pt-br/geforce/drivers/"></label>
+            <label>Driver AMD/ATI (link)<input name="driverAmd" type="url" placeholder="https://www.amd.com/pt/support"></label>
             <button class="btn form-btn" type="submit" id="downloads-save">Salvar downloads</button>
             <p class="msg" id="downloads-msg" role="status"></p>
           </form>
@@ -576,6 +581,6 @@
   </div>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=18"></script>
+  <script src="/painel.js?v=19"></script>
 </body>
 </html>

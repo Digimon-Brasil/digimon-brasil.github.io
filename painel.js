@@ -32,7 +32,11 @@
   const tabs = document.querySelectorAll(".tab[data-tab]");
   navItems.forEach((btn) => btn.addEventListener("click", () => selectTab(btn.dataset.tab)));
   function selectTab(name) {
-    navItems.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+    navItems.forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
     tabs.forEach((t) => (t.hidden = t.dataset.tab !== name));
     if (name === "personagens") loadMyCharacters();
     if (name === "store") loadStore();
@@ -48,7 +52,7 @@
     grid.textContent = "";
     const card = document.createElement("div");
     card.className = "char-card is-empty";
-    const ic = document.createElement("span"); ic.className = "empty-ic"; ic.textContent = "🧩";
+    const ic = document.createElement("span"); ic.className = "empty-ic"; ic.innerHTML = '<svg class="icon" aria-hidden="true" style="width:34px;height:34px"><use href="#ic-puzzle"/></svg>';
     const p = document.createElement("p"); p.textContent = text;
     card.append(ic, p);
     grid.append(card);
@@ -81,6 +85,44 @@
       grid.append(card);
     });
   }
+  // Resumo dos personagens no card da Visão geral (contagem + primeiro da lista).
+  function updateCharDash(list) {
+    const n = Array.isArray(list) ? list.length : 0;
+    const c = $("dash-charcount"); if (c) c.textContent = String(n);
+    const l = $("dash-charcount-label"); if (l) l.textContent = n === 1 ? "Meu personagem" : "Meus personagens";
+    renderCharSummary(list);
+  }
+  function renderCharSummary(list) {
+    const box = $("dash-char-summary"); if (!box) return;
+    box.textContent = "";
+    if (!Array.isArray(list) || list.length === 0) {
+      const p = document.createElement("p"); p.className = "muted"; p.textContent = "Você ainda não tem personagens nesta conta.";
+      const a = document.createElement("a"); a.className = "link-cta"; a.style.marginTop = "8px"; a.style.display = "inline-block";
+      a.href = cfg.DOWNLOAD_URL || "/download"; a.textContent = "Baixar o jogo →";
+      box.append(p, a); return;
+    }
+    const c = list[0];
+    const row = document.createElement("div"); row.className = "char-row";
+    const thumb = document.createElement("span"); thumb.className = "char-thumb";
+    thumb.style.backgroundImage = "url('" + srcForKey(currentKey(currentAccountName)) + "')";
+    const id = document.createElement("div"); id.className = "char-id";
+    const nm = document.createElement("strong"); nm.textContent = c && c.name ? c.name : "—";
+    const sub = document.createElement("span"); sub.textContent = "Personagem da conta";
+    id.append(nm, sub);
+    const lvl = document.createElement("div"); lvl.className = "char-stat";
+    const ls = document.createElement("span"); ls.textContent = "Nível";
+    const lb = document.createElement("strong"); lb.textContent = (c && c.level != null) ? c.level : "—";
+    lvl.append(ls, lb);
+    const prt = document.createElement("div"); prt.className = "char-stat";
+    const ps = document.createElement("span"); ps.textContent = "Parceiro";
+    const pb = document.createElement("strong"); pb.textContent = (c && c.digimonName) ? c.digimonName : "—";
+    prt.append(ps, pb);
+    const go = document.createElement("button"); go.type = "button"; go.className = "btn ghost-btn char-go"; go.textContent = "Ver personagem";
+    go.addEventListener("click", () => selectTab("personagens"));
+    row.append(thumb, id, lvl, prt, go);
+    box.append(row);
+  }
+
   let charsLoading = false;
   async function loadMyCharacters() {
     if (charsLoading) return;
@@ -90,7 +132,9 @@
       const r = await apiFetch("/api/me/characters");
       if (r.status === 401) { charGridMessage("Entre na sua conta para ver seus personagens."); return; }
       if (!r.ok) { charGridMessage("Não foi possível carregar os personagens agora."); return; }
-      renderMyCharacters(await r.json());
+      const list = await r.json();
+      renderMyCharacters(list);
+      updateCharDash(list);
     } catch {
       charGridMessage("Sem conexão com o servidor.");
     } finally {
@@ -286,7 +330,7 @@
         card.classList.add("featured");
         const t = document.createElement("span"); t.className = "pkg-tag"; t.textContent = p.tag; card.append(t);
       }
-      const ic = document.createElement("div"); ic.className = "pkg-ic"; ic.textContent = "🪙"; card.append(ic);
+      const ic = document.createElement("div"); ic.className = "pkg-ic"; ic.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#ic-coin"/></svg>'; card.append(ic);
       const h = document.createElement("h3"); h.textContent = pkgName(p); card.append(h);
       if (p.description) { const d = document.createElement("div"); d.className = "pkg-desc"; d.textContent = p.description; card.append(d); }
       const bt = pkgBonusText(p); if (bt) { const b = document.createElement("div"); b.className = "pkg-bonus"; b.textContent = bt; card.append(b); }
@@ -466,33 +510,24 @@
     const wiseCopy = $("wise-copy"); if (wiseCopy) wiseCopy.addEventListener("click", () => copyField("wise-tag", "wise-msg"));
   }
 
-  // ---- Live dashboard (public /api/status) ----
+  // ---- Status do servidor no card de resumo (public /api/status) ----
+  function setServerStatus(state) {
+    const v = $("dash-status"), d = $("dash-status-dot");
+    if (!v) return;
+    const map = { online: ["Online", "ok"], offline: ["Offline", "bad"], down: ["Inacessível", "bad"], checking: ["Verificando…", ""] };
+    const [txt, cls] = map[state] || map.checking;
+    v.textContent = txt;
+    v.className = cls === "ok" ? "ok-text" : cls === "bad" ? "bad-text" : "";
+    if (d) d.className = "sum-dot " + (cls === "ok" ? "on" : cls === "bad" ? "off" : "");
+  }
   async function refreshDashboard() {
     try {
       const r = await fetch(api + "/api/status", { cache: "no-store" });
       if (!r.ok) throw new Error();
       const s = await r.json();
-      $("dash-status").textContent = s.online ? "Online" : "Offline";
-      $("dash-status").className = s.online ? "ok-text" : "bad-text";
-      $("dash-accounts").textContent = s.accounts ?? "—";
-      $("dash-tamers").textContent = s.tamers ?? "—";
-      // Live online count if the API ever reports it; otherwise an approximate
-      // "active in 24h" number (from Account.LastConnection), clearly labelled.
-      const live = s.online_players ?? s.onlinePlayers;
-      const approx = s.active24h ?? s.active_24h;
-      if (live != null) {
-        $("dash-online-label").textContent = "Jogadores online";
-        $("dash-online").textContent = live;
-      } else if (approx != null) {
-        $("dash-online-label").textContent = "Ativos (24h)";
-        $("dash-online").textContent = approx;
-      } else {
-        $("dash-online-label").textContent = "Jogadores online";
-        $("dash-online").textContent = "—";
-      }
+      setServerStatus(s.online ? "online" : "offline");
     } catch {
-      $("dash-status").textContent = "Inacessível";
-      $("dash-status").className = "bad-text";
+      setServerStatus("down");
     }
   }
 
@@ -556,7 +591,9 @@
       btn.addEventListener("click", () => {
         lsSet(avatarStoreKey(name), d.key);
         applyAvatar($("user-avatar"), name);
-        applyAvatar($("dash-hero-avatar"), name);
+        applyAvatar($("header-user-avatar"), name);
+        const th = document.querySelector("#dash-char-summary .char-thumb");
+        if (th) th.style.backgroundImage = "url('" + srcForKey(currentKey(name)) + "')";
         box.querySelectorAll(".avatar-opt").forEach((o) => o.classList.remove("selected"));
         btn.classList.add("selected");
       });
@@ -564,23 +601,27 @@
     });
   }
 
+  let currentAccountName = "";
   function applyAccount(acc) {
     show(appView); hide(loginView);
     $("logout-link").hidden = false;
     const uname = acc.username || "Jogador";
     const initial = (acc.username || "?").charAt(0).toUpperCase();
+    currentAccountName = acc.username || "";
     $("user-name").textContent = uname;
     $("user-avatar").textContent = initial;
-    const heroAv = $("dash-hero-avatar"); if (heroAv) heroAv.textContent = initial;
-    const greet = $("dash-greeting"); if (greet) greet.textContent = greetingFor(acc.username && acc.username !== "Visitante" ? acc.username : "");
+    const hName = $("header-user-name"); if (hName) hName.textContent = uname;
+    const hAv = $("header-user-avatar"); if (hAv) hAv.textContent = initial;
+    const wn = $("dash-welcome-name"); if (wn) wn.textContent = (acc.username && acc.username !== "Visitante" ? acc.username : "Tamer") + ".";
     applyAvatar($("user-avatar"), acc.username);
-    applyAvatar($("dash-hero-avatar"), acc.username);
+    applyAvatar($("header-user-avatar"), acc.username);
     renderAvatarPicker(acc.username);
     $("conta-user").textContent = acc.username || "—";
     $("conta-email").textContent = acc.email || "—";
     const roleLabel = roleLabelOf(acc);
     $("user-role").textContent = roleLabel;
     $("conta-role").textContent = roleLabel;
+    const ast = $("dash-accountstate"); if (ast) ast.textContent = roleLabel;
     $("conta-created").textContent = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString("pt-BR") : "—";
 
     if (isStaff(acc)) {
@@ -602,6 +643,10 @@
     applyAccount({ username: "Visitante", email: "—", role: "player", isStaff: false, createdAt: null });
     $("logout-link").hidden = true;
     $("user-role").textContent = "visitante";
+    const ast = $("dash-accountstate"); if (ast) ast.textContent = "Visitante";
+    const cc = $("dash-charcount"); if (cc) cc.textContent = "—";
+    const cs = $("dash-char-summary");
+    if (cs) { cs.textContent = ""; const p = document.createElement("p"); p.className = "muted"; p.textContent = "Entre na sua conta para ver seus personagens."; cs.append(p); }
     const gb = $("guest-banner"); if (gb) gb.hidden = false;
   }
 
@@ -849,8 +894,31 @@
       } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
     });
   }
+  // ---- Visão geral: navegação por atalhos, links estáticos e menu mobile ----
+  function initDashboard() {
+    const dl = cfg.DOWNLOAD_URL || "/download";
+    ["dash-baixar", "dash-qa-downloads"].forEach((id) => { const e = $(id); if (e) e.href = dl; });
+    const sup = cfg.DISCORD_URL || "#";
+    ["side-suporte", "help-suporte"].forEach((id) => { const e = $(id); if (e) e.href = sup; });
+    document.querySelectorAll("[data-goto]").forEach((el) => el.addEventListener("click", () => {
+      selectTab(el.dataset.goto);
+      if (el.dataset.focus === "password") {
+        const f = $("password-form");
+        if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); const inp = f.querySelector("input[name=current]"); if (inp) setTimeout(() => inp.focus(), 350); }
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }));
+    const tog = $("nav-toggle"), nav = $("nav");
+    if (tog && nav) tog.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      tog.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
   initAdminScreens();
   initStore();
+  initDashboard();
 
   // ---- Boot: try existing session, else show login ----
   async function boot() {

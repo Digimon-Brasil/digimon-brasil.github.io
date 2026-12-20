@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=9">
+  <link rel="stylesheet" href="/style.css?v=10">
 </head>
 <body class="panel-body">
 
@@ -384,34 +384,42 @@
 
         <!-- Loja (admin) -->
         <div class="tab" data-tab="loja" hidden>
-          <h2>Loja do jogo <span class="pill">admin</span></h2>
-          <p class="section-sub">Adicionar, editar, excluir e ocultar itens da loja (tabela <code>Asset.CashShop</code>).</p>
+          <h2>Loja — pacotes <span class="pill">admin</span></h2>
+          <p class="section-sub">Crie e edite os pacotes que aparecem na vitrine da loja (nome, preço, bônus, selo e ordem). São os mesmos que o jogador vê em <code>Painel → Loja</code>.</p>
           <div class="admin-toolbar">
-            <input id="loja-search" class="toolbar-input" type="search" placeholder="Buscar por nome ou Item_Id…" autocomplete="off">
-            <select id="loja-cat" class="toolbar-input toolbar-select" aria-label="Categoria"><option value="">Todas as categorias</option></select>
-            <button id="loja-add" class="btn" type="button">+ Adicionar item</button>
+            <input id="loja-search" class="toolbar-input" type="search" placeholder="Buscar por nome…" autocomplete="off">
+            <select id="loja-filter" class="toolbar-input toolbar-select" aria-label="Visibilidade">
+              <option value="all">Todos</option>
+              <option value="active">Só visíveis</option>
+              <option value="hidden">Só ocultos</option>
+            </select>
+            <button id="loja-reload" class="btn ghost-btn" type="button">Atualizar</button>
+            <button id="loja-add" class="btn" type="button">+ Adicionar pacote</button>
           </div>
+          <p class="msg" id="loja-action-msg" role="status" hidden></p>
           <form id="loja-form" class="card-form" hidden>
-            <input type="hidden" name="Id" value="">
+            <input type="hidden" name="id" value="">
             <div class="form-grid">
-              <label>Nome do item<input name="ItemName" type="text" maxlength="120" placeholder="Ex.: Pacote de XP 7 dias" required></label>
-              <label>Item_Id<input name="Item_Id" type="number" inputmode="numeric" placeholder="ID do item no jogo" required></label>
-              <label>Categoria (CashShopId)<input name="CashShopId" type="number" inputmode="numeric" placeholder="ID da categoria"></label>
-              <label>Quantidade<input name="Quanty" type="number" inputmode="numeric" min="1" value="1"></label>
-              <label>Preço (cash)<input name="Price" type="number" inputmode="numeric" min="0" placeholder="0"></label>
-              <label class="check-row"><input name="Activated" type="checkbox" checked> Visível na loja</label>
+              <label>Nome do pacote<input name="name" type="text" maxlength="80" placeholder="Ex.: 550 Digimoedas" required></label>
+              <label>Preço (R$)<input name="priceBRL" type="text" inputmode="decimal" autocomplete="off" placeholder="25,00" required></label>
+              <label>Bônus<input name="bonus" type="text" maxlength="80" placeholder="Ex.: +10%"></label>
+              <label>Selo (tag)<input name="tag" type="text" maxlength="40" placeholder="Ex.: Popular"></label>
+              <label>Máx. por pedido<input name="maxPerOrder" type="number" inputmode="numeric" min="1" max="100" value="10"></label>
+              <label>Ordem<input name="sortOrder" type="number" inputmode="numeric" value="0"></label>
+              <label class="full">Descrição<textarea name="description" maxlength="400" rows="2" placeholder="Ex.: 500 moedas + 50 de brinde."></textarea></label>
+              <label class="check-row full"><input name="active" type="checkbox" checked> Visível na loja</label>
             </div>
             <div class="smtp-actions">
-              <button type="submit" class="btn form-btn">Salvar item</button>
+              <button type="submit" class="btn form-btn">Salvar pacote</button>
               <button type="button" id="loja-cancel" class="btn ghost-btn">Cancelar</button>
             </div>
             <p class="msg" id="loja-msg" role="status"></p>
           </form>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Item</th><th>Item_Id</th><th>Categoria</th><th>Qtd</th><th>Preço</th><th>Visível</th><th class="col-actions">Ações</th></tr></thead>
+              <thead><tr><th>Pacote</th><th>Bônus</th><th>Selo</th><th>Preço</th><th>Máx/pedido</th><th>Ordem</th><th>Visível</th><th class="col-actions">Ações</th></tr></thead>
               <tbody id="loja-tbody">
-                <tr class="table-state"><td colspan="7" id="loja-state">Conecte ao servidor para carregar os itens da loja. Adicionar/editar/ocultar/excluir ficam ativos quando os endpoints de loja forem liberados.</td></tr>
+                <tr class="table-state"><td colspan="8" id="loja-state">Conecte ao servidor para carregar os pacotes. Criar/editar/ocultar/excluir ficam ativos quando os endpoints de loja forem liberados.</td></tr>
               </tbody>
             </table>
           </div>
@@ -550,6 +558,6 @@
   </section>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=15"></script>
+  <script src="/painel.js?v=16"></script>
 </body>
 </html>

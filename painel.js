@@ -42,6 +42,7 @@
     if (name === "store") loadStore();
     if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
     if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
+    if (name === "loja" && !storeAdminLoaded) loadAdminStore();
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -335,6 +336,188 @@
       });
     } catch { accessGateState("chars-tbody", "chars-state", 6, () => loadAdminCharacters(q)); }
     finally { charsAdminLoading = false; }
+  }
+
+  // ---- Loja (admin): CRUD dos pacotes da vitrine -------------------------
+  // Contrato (sessão principal): /api/admin/store/items — GET lista TODOS
+  // (inclusive ocultos, por sortOrder,id), POST cria (201), PUT edita,
+  // PATCH {active?,sortOrder?} parcial, DELETE (409 {code:"has_orders"} se já
+  // tiver pedido → o front cai em ocultar). Mesma entidade da vitrine pública
+  // /api/store/packages (lá só active). Escrita exige nível admin 25 + header
+  // CSRF X-DMB:1 (apiFetch já põe em métodos != GET). Sem sessão do Access →
+  // TypeError → mesmo gate das outras abas. Nenhum segredo mora aqui.
+  // Shape: {id,name,description,bonus,tag,priceCents,maxPerOrder,active,sortOrder}
+  const STORE_ADMIN_URL = "/api/admin/store/items";
+  let storeAdminLoaded = false, storeAdminItems = [];
+
+  function brlFromCents(c) { return "R$ " + (Number(c || 0) / 100).toFixed(2).replace(".", ","); }
+  function centsFromBRL(v) {
+    const n = Math.round(parseFloat(String(v == null ? "" : v).replace(",", ".")) * 100);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function lojaActionMsg(text, ok) {
+    const m = $("loja-action-msg"); if (!m) return;
+    if (!text) { m.hidden = true; m.textContent = ""; return; }
+    m.hidden = false; m.textContent = text; m.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  async function loadAdminStore() {
+    storeAdminLoaded = true;
+    lojaActionMsg("");
+    tableState("loja-tbody", "loja-state", 8, "Carregando…");
+    try {
+      const r = await apiFetch(STORE_ADMIN_URL);
+      if (r.status === 401) { tableState("loja-tbody", "loja-state", 8, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("loja-tbody", "loja-state", 8, "Acesso restrito a administradores."); return; }
+      if (r.status === 404) { tableState("loja-tbody", "loja-state", 8, "Os endpoints de loja ainda não foram liberados no servidor."); return; }
+      if (!r.ok) { tableState("loja-tbody", "loja-state", 8, "Não foi possível carregar os pacotes agora."); return; }
+      const list = await r.json().catch(() => []);
+      storeAdminItems = Array.isArray(list) ? list : [];
+      renderAdminStore();
+    } catch { accessGateState("loja-tbody", "loja-state", 8, loadAdminStore); }
+  }
+
+  function renderAdminStore() {
+    const tb = $("loja-tbody"); if (!tb) return;
+    const q = (($("loja-search") || {}).value || "").trim().toLowerCase();
+    const filter = (($("loja-filter") || {}).value) || "all";
+    let list = storeAdminItems.slice().sort((a, b) => ((a.sortOrder || 0) - (b.sortOrder || 0)) || ((a.id || 0) - (b.id || 0)));
+    if (q) list = list.filter((p) => (p.name || "").toLowerCase().includes(q));
+    if (filter === "active") list = list.filter((p) => p.active !== false);
+    if (filter === "hidden") list = list.filter((p) => p.active === false);
+    if (!list.length) {
+      tableState("loja-tbody", "loja-state", 8, storeAdminItems.length ? "Nenhum pacote para esse filtro/busca." : "Nenhum pacote cadastrado. Clique em “+ Adicionar pacote”.");
+      return;
+    }
+    tb.textContent = "";
+    list.forEach((p) => {
+      const tr = document.createElement("tr");
+      const tdN = document.createElement("td");
+      const strong = document.createElement("strong"); strong.textContent = p.name || "—"; tdN.append(strong);
+      if (p.description) { const d = document.createElement("div"); d.className = "muted-cell"; d.style.whiteSpace = "normal"; d.style.fontSize = ".82rem"; d.textContent = p.description; tdN.append(d); }
+      tr.append(tdN);
+      cell(tr, p.bonus || "—");
+      cell(tr, p.tag || "—");
+      cell(tr, brlFromCents(p.priceCents));
+      cell(tr, p.maxPerOrder != null ? p.maxPerOrder : "—");
+      cell(tr, p.sortOrder != null ? p.sortOrder : "—");
+      const tdV = document.createElement("td");
+      const badge = document.createElement("span");
+      const visible = p.active !== false;
+      badge.className = "badge " + (visible ? "on" : "off"); badge.textContent = visible ? "Visível" : "Oculto";
+      tdV.append(badge); tr.append(tdV);
+      const tdA = document.createElement("td"); tdA.className = "col-actions";
+      const wrap = document.createElement("div"); wrap.className = "row-actions";
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "mini-btn"; edit.textContent = "Editar"; edit.addEventListener("click", () => openLojaForm(p));
+      const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "mini-btn"; toggle.textContent = visible ? "Ocultar" : "Mostrar"; toggle.addEventListener("click", () => toggleStoreActive(p));
+      const del = document.createElement("button"); del.type = "button"; del.className = "mini-btn danger"; del.textContent = "Excluir"; del.addEventListener("click", () => deleteStoreItem(p));
+      wrap.append(edit, toggle, del); tdA.append(wrap); tr.append(tdA);
+      tb.append(tr);
+    });
+  }
+
+  function openLojaForm(item) {
+    const lojaForm = $("loja-form"); if (!lojaForm) return;
+    lojaForm.reset();
+    const f = lojaForm.elements;
+    f.id.value = item && item.id != null ? item.id : "";
+    if (item) {
+      f.name.value = item.name || "";
+      f.priceBRL.value = item.priceCents != null ? (item.priceCents / 100).toFixed(2) : "";
+      f.bonus.value = item.bonus || "";
+      f.tag.value = item.tag || "";
+      f.maxPerOrder.value = item.maxPerOrder != null ? item.maxPerOrder : 10;
+      f.sortOrder.value = item.sortOrder != null ? item.sortOrder : 0;
+      f.active.checked = item.active !== false;
+      f.description.value = item.description || "";
+    }
+    setLojaMsg("", true);
+    lojaForm.hidden = false;
+    f.name.focus();
+    lojaForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function setLojaMsg(t, ok) { const m = $("loja-msg"); if (!m) return; m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
+
+  async function submitLojaForm(e) {
+    e.preventDefault();
+    const lojaForm = $("loja-form"); const f = lojaForm.elements;
+    const name = (f.name.value || "").trim();
+    if (!name) return setLojaMsg("Dê um nome ao pacote.");
+    const priceCents = centsFromBRL(f.priceBRL.value);
+    if (!Number.isFinite(priceCents) || priceCents <= 0) return setLojaMsg("Preço inválido. Use algo como 25,00.");
+    const maxPerOrder = parseInt(f.maxPerOrder.value, 10);
+    const sortOrder = parseInt(f.sortOrder.value, 10);
+    const payload = {
+      name,
+      description: (f.description.value || "").trim() || null,
+      bonus: (f.bonus.value || "").trim() || null,
+      tag: (f.tag.value || "").trim() || null,
+      priceCents,
+      maxPerOrder: Number.isFinite(maxPerOrder) ? maxPerOrder : 10,
+      active: !!f.active.checked,
+      sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0
+    };
+    const id = f.id.value;
+    const submitBtn = lojaForm.querySelector("[type=submit]");
+    submitBtn.disabled = true; setLojaMsg("Salvando…", true);
+    try {
+      const r = await apiFetch(STORE_ADMIN_URL + (id ? "/" + encodeURIComponent(id) : ""), {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(payload)
+      });
+      if (r.status === 401) { setLojaMsg("Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { setLojaMsg("Só administradores podem salvar."); return; }
+      if (!r.ok) { const b = await r.json().catch(() => ({})); setLojaMsg(b.error || "Não foi possível salvar o pacote."); return; }
+      lojaForm.hidden = true; setLojaMsg("", true);
+      lojaActionMsg(id ? "Pacote atualizado." : "Pacote criado.", true);
+      await loadAdminStore();
+    } catch {
+      accessGateState("loja-tbody", "loja-state", 8, loadAdminStore);
+      setLojaMsg("O acesso seguro caiu. Entre de novo pelo botão na tabela.");
+    } finally { submitBtn.disabled = false; }
+  }
+
+  async function toggleStoreActive(p) {
+    lojaActionMsg("");
+    try {
+      const r = await apiFetch(STORE_ADMIN_URL + "/" + encodeURIComponent(p.id), { method: "PATCH", body: JSON.stringify({ active: !(p.active !== false) }) });
+      if (r.status === 403) { lojaActionMsg("Só administradores podem alterar.", false); return; }
+      if (!r.ok) { lojaActionMsg("Não foi possível alterar a visibilidade.", false); return; }
+      await loadAdminStore();
+    } catch { accessGateState("loja-tbody", "loja-state", 8, loadAdminStore); }
+  }
+
+  async function deleteStoreItem(p) {
+    if (!window.confirm("Excluir o pacote “" + (p.name || "") + "”? Ele sai da loja. Se já tiver pedidos, dá pra ocultar em vez de excluir.")) return;
+    lojaActionMsg("");
+    try {
+      const r = await apiFetch(STORE_ADMIN_URL + "/" + encodeURIComponent(p.id), { method: "DELETE" });
+      if (r.status === 409) {
+        const b = await r.json().catch(() => ({}));
+        if (b.code === "has_orders") {
+          if (window.confirm("“" + (p.name || "") + "” já tem pedidos e não pode ser excluído (preserva o histórico). Ocultar da loja em vez disso?")) {
+            const rp = await apiFetch(STORE_ADMIN_URL + "/" + encodeURIComponent(p.id), { method: "PATCH", body: JSON.stringify({ active: false }) });
+            if (rp.ok) { lojaActionMsg("Pacote ocultado (tem pedidos, histórico preservado).", true); await loadAdminStore(); }
+            else { lojaActionMsg("Não foi possível ocultar.", false); }
+          }
+          return;
+        }
+      }
+      if (r.status === 403) { lojaActionMsg("Só administradores podem excluir.", false); return; }
+      if (!r.ok) { lojaActionMsg("Não foi possível excluir.", false); return; }
+      lojaActionMsg("Pacote excluído.", true);
+      await loadAdminStore();
+    } catch { accessGateState("loja-tbody", "loja-state", 8, loadAdminStore); }
+  }
+
+  function wireLojaAdmin() {
+    const lojaForm = $("loja-form"), lojaAdd = $("loja-add"), lojaCancel = $("loja-cancel");
+    if (lojaAdd) lojaAdd.addEventListener("click", () => openLojaForm(null));
+    if (lojaCancel) lojaCancel.addEventListener("click", () => { if (lojaForm) lojaForm.hidden = true; });
+    if (lojaForm) lojaForm.addEventListener("submit", submitLojaForm);
+    const s = $("loja-search"); if (s) s.addEventListener("input", debounce(renderAdminStore, 200));
+    const flt = $("loja-filter"); if (flt) flt.addEventListener("change", renderAdminStore);
+    const rl = $("loja-reload"); if (rl) rl.addEventListener("click", loadAdminStore);
   }
 
   // ---- Loja do jogador --------------------------------------------------
@@ -878,26 +1061,8 @@
     // de visitante — qualquer um os vê. Ele só aparece no menu lateral de admin,
     // depois do login, pra contas com nível de staff (ver applyAccount).
 
-    // Loja: mostrar/esconder o formulário de adicionar/editar
-    const lojaForm = $("loja-form"), lojaAdd = $("loja-add"), lojaCancel = $("loja-cancel");
-    function openLojaForm(item) {
-      if (!lojaForm) return;
-      lojaForm.reset();
-      lojaForm.elements.Id.value = item && item.Id ? item.Id : "";
-      if (item) { for (const k in item) { if (lojaForm.elements[k] != null && k !== "Activated") lojaForm.elements[k].value = item[k]; }
-        if (lojaForm.elements.Activated) lojaForm.elements.Activated.checked = !!item.Activated; }
-      $("loja-msg").textContent = "";
-      lojaForm.hidden = false;
-      lojaForm.querySelector("input[name=ItemName]").focus();
-    }
-    if (lojaAdd) lojaAdd.addEventListener("click", () => openLojaForm(null));
-    if (lojaCancel) lojaCancel.addEventListener("click", () => { lojaForm.hidden = true; });
-    if (lojaForm) lojaForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      // TODO(contrato): POST/PUT no endpoint de loja quando a auditoria definir.
-      $("loja-msg").textContent = "Salvar ainda indisponível — aguardando os endpoints de loja (auditoria).";
-      $("loja-msg").className = "msg err";
-    });
+    // Loja (admin): CRUD dos pacotes — liga os controles da aba.
+    wireLojaAdmin();
 
     // Admin Contas/Personagens: leitura ligada (busca com debounce + recarregar).
     const contasReload = $("contas-reload");

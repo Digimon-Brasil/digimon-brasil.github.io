@@ -164,9 +164,13 @@ small, .field-hint { color: var(--muted); font-weight: 400; font-size: .84rem; }
 .btn.ghost-btn { background: transparent; color: var(--text); border: 1px solid var(--border-soft); }
 .btn.ghost-btn:hover { border-color: var(--cyan); color: #fff; filter: none; }
 .check, .check-row { display: flex; flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
-.check input, .check-row input { width: auto; }
+/* vence o form.card-form label { display:grid } do home.css (0,1,2) com 0,2,0 */
+.card-form .check, .card-form .check-row { display: flex; }
+.check input, .check-row input { width: auto; flex: 0 0 auto; }
 .smtp-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+.card-form textarea { resize: vertical; min-height: 54px; width: 100%; }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 .note { color: var(--muted); }
 .note.small { margin-top: 14px; }

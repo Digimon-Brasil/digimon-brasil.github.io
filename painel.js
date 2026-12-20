@@ -496,7 +496,7 @@
       if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo para salvar."; m.className = "msg err"; return; }
       if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin) para salvar."; m.className = "msg err"; return; }
       if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint /api/admin/smtp)."; m.className = "msg err"; return; }
-      if (!r.ok) { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Não foi possível salvar."; m.className = "msg err"; return; }
+      if (!r.ok) { const b = await r.json().catch(() => ({})); m.textContent = b.code === "invalid" ? "Dados inválidos — confira host, porta e e-mail." : (b.error || "Não foi possível salvar."); m.className = "msg err"; return; }
       f.elements.password.value = ""; // limpa a senha digitada do campo
       m.textContent = "Configuração salva."; m.className = "msg ok";
       loadSmtpConfig();
@@ -1350,7 +1350,7 @@
           else if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin)."; m.className = "msg err"; }
           else if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
           else if (r.ok) { m.textContent = "E-mail de teste enviado. Confira a caixa de entrada."; m.className = "msg ok"; }
-          else { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Falha ao enviar o teste. Confira os dados."; m.className = "msg err"; }
+          else { const b = await r.json().catch(() => ({})); m.textContent = b.code === "smtp_error" ? ("Falha no envio: " + (b.error || "confira host, porta, usuário e senha (no Gmail, use senha de app).")) : (b.code === "invalid" ? "Dados inválidos — confira os campos." : (b.error || "Falha ao enviar o teste. Confira os dados.")); m.className = "msg err"; }
         } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
       });
     }

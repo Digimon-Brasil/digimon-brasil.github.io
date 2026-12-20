@@ -220,6 +220,7 @@
   let smtpLoaded = false;
   function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
   function fmtDate(d) { if (!d) return "—"; const x = new Date(d); return isNaN(x.getTime()) ? "—" : x.toLocaleDateString("pt-BR"); }
+  function fmtNum(n) { return Number(n || 0).toLocaleString("pt-BR"); }
   function tableState(tbodyId, stateId, cols, text) {
     const tb = $(tbodyId); if (!tb) return;
     tb.textContent = "";
@@ -289,20 +290,22 @@
   async function loadAdminAccounts(q) {
     if (accountsLoading) return;
     accountsLoading = true; accountsLoaded = true;
-    tableState("contas-tbody", "contas-state", 7, "Carregando…");
+    tableState("contas-tbody", "contas-state", 9, "Carregando…");
     try {
       const r = await apiFetch("/api/admin/accounts?q=" + encodeURIComponent((q || "").trim()));
-      if (r.status === 401) { tableState("contas-tbody", "contas-state", 7, "Sua sessão expirou. Entre de novo."); return; }
-      if (r.status === 403) { tableState("contas-tbody", "contas-state", 7, "Acesso restrito a administradores."); return; }
-      if (!r.ok) { tableState("contas-tbody", "contas-state", 7, "Não foi possível carregar as contas agora."); return; }
+      if (r.status === 401) { tableState("contas-tbody", "contas-state", 9, "Sua sessão expirou. Entre de novo."); return; }
+      if (r.status === 403) { tableState("contas-tbody", "contas-state", 9, "Acesso restrito a administradores."); return; }
+      if (!r.ok) { tableState("contas-tbody", "contas-state", 9, "Não foi possível carregar as contas agora."); return; }
       const list = await r.json().catch(() => []);
-      if (!Array.isArray(list) || list.length === 0) { tableState("contas-tbody", "contas-state", 7, q ? "Nenhuma conta encontrada para a busca." : "Nenhuma conta."); return; }
+      if (!Array.isArray(list) || list.length === 0) { tableState("contas-tbody", "contas-state", 9, q ? "Nenhuma conta encontrada para a busca." : "Nenhuma conta."); return; }
       const tb = $("contas-tbody"); tb.textContent = "";
       list.forEach((a) => {
         const tr = document.createElement("tr");
         cell(tr, a.username);
         cell(tr, a.email, "muted-cell");
         cell(tr, ROLE_LABEL[a.role] || a.role || "Jogador");
+        cell(tr, fmtNum(a.premium));
+        cell(tr, fmtNum(a.silk));
         cell(tr, fmtDate(a.createdAt));
         cell(tr, fmtDate(a.lastConnection));
         const blocked = a.blockedUntil && new Date(a.blockedUntil) > new Date();
@@ -314,7 +317,7 @@
         accountActionsCell(tr, a, blocked);
         tb.append(tr);
       });
-    } catch { accessGateState("contas-tbody", "contas-state", 7, () => loadAdminAccounts(q)); }
+    } catch { accessGateState("contas-tbody", "contas-state", 9, () => loadAdminAccounts(q)); }
     finally { accountsLoading = false; }
   }
 
@@ -528,6 +531,7 @@
     else wrap.append(mk("Banir", "danger", () => openAdminModal("ban", a)));
     wrap.append(mk("Senha", "", () => openAdminModal("password", a)));
     wrap.append(mk("Nível", "", () => openAdminModal("level", a)));
+    wrap.append(mk("Saldo", "", () => openAdminModal("saldo", a)));
     td.append(wrap); tr.append(td);
   }
 
@@ -565,13 +569,27 @@
       l1.append(sel);
       const p = document.createElement("p"); p.className = "note small"; p.textContent = "Admin (25) é bloqueado por segurança. Para impedir de jogar, use Banir. Mudar o nível encerra as sessões web da conta.";
       body.append(l1, p); confirm.textContent = "Salvar nível";
+    } else if (type === "saldo") {
+      amEl("admin-modal-title").textContent = "Ajustar saldo de " + u;
+      const cur = document.createElement("p"); cur.className = "muted";
+      cur.textContent = "Saldo atual — Premium: " + fmtNum(a.premium) + " · Silk: " + fmtNum(a.silk);
+      const l1 = lab("Moeda "); const selC = document.createElement("select"); selC.name = "currency";
+      [["premium", "Premium (P)"], ["silk", "Silk (S)"]].forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; selC.append(o); });
+      l1.append(selC);
+      const l2 = lab("Operação "); const selOp = document.createElement("select"); selOp.name = "op";
+      [["add", "Adicionar"], ["remove", "Remover"]].forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; selOp.append(o); });
+      l2.append(selOp);
+      const l3 = lab("Quantidade "); const i3 = document.createElement("input"); i3.name = "amount"; i3.type = "number"; i3.min = 1; i3.step = 1; i3.required = true; i3.placeholder = "ex.: 100"; l3.append(i3);
+      const l4 = lab("Motivo (fica no registro) "); const i4 = document.createElement("input"); i4.name = "reason"; i4.type = "text"; i4.maxLength = 200; i4.required = true; i4.placeholder = "ex.: compensação / evento"; l4.append(i4);
+      const p = document.createElement("p"); p.className = "note small"; p.textContent = "⚠️ Vale no próximo login do jogador. Se ele estiver online, o novo saldo só aparece quando relogar.";
+      body.append(cur, l1, l2, l3, l4, p); confirm.textContent = "Aplicar";
     }
     amEl("admin-modal").hidden = false;
     const first = body.querySelector("input,select"); if (first) first.focus();
   }
 
   function banErrMsg(code) {
-    return ({ invalid_reason: "Motivo inválido (1 a 200 caracteres).", invalid_days: "Dias inválido (0 a 3650).", weak_password: "Senha fraca: 6 a 16, sem espaço nem acento.", invalid_level: "Nível inválido." })[code] || "Dados inválidos.";
+    return ({ invalid_reason: "Motivo inválido (1 a 200 caracteres).", invalid_days: "Dias inválido (0 a 3650).", weak_password: "Senha fraca: 6 a 16, sem espaço nem acento.", invalid_level: "Nível inválido.", invalid_currency: "Moeda inválida.", bad_request: "Dados inválidos (quantidade, motivo ou limite).", insufficient_balance: "Saldo insuficiente — não dá pra remover mais do que a conta tem." })[code] || "Dados inválidos.";
   }
   function reloadAccounts() { const s = amEl("contas-search"); loadAdminAccounts(s ? s.value : ""); }
 
@@ -594,6 +612,15 @@
     } else if (modalAction === "level") {
       const level = parseInt(body.querySelector("[name=level]").value, 10);
       path = "/api/admin/accounts/" + id + "/level"; payload = { level };
+    } else if (modalAction === "saldo") {
+      const currency = body.querySelector("[name=currency]").value;
+      const op = body.querySelector("[name=op]").value;
+      const amount = parseInt(body.querySelector("[name=amount]").value || "0", 10);
+      const reason = (body.querySelector("[name=reason]").value || "").trim();
+      if (!Number.isInteger(amount) || amount < 1) { adminModalMsg("Informe uma quantidade inteira maior que zero.", false); return; }
+      if (reason.length < 1 || reason.length > 200) { adminModalMsg("Informe um motivo (1 a 200 caracteres).", false); return; }
+      const delta = op === "remove" ? -amount : amount;
+      path = "/api/admin/accounts/" + id + "/currency"; payload = { currency, delta, reason };
     } else return;
     const confirm = amEl("admin-modal-confirm"); confirm.disabled = true;
     adminModalMsg("Aplicando…", true);

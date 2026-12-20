@@ -193,7 +193,13 @@
   ];
   let storeReady = false, storeLoading = false, storePreview = false, selectedPkg = null, cardInited = false;
   const BRL = (n) => "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const pkgPrice = (p) => (p && p.priceBRL != null ? p.priceBRL : (p ? p.price : 0));
+  const pkgPrice = (p) => {
+    if (!p) return 0;
+    if (p.priceCents != null) return Number(p.priceCents) / 100; // contrato real do backend
+    if (p.priceBRL != null) return Number(p.priceBRL);            // preview
+    if (p.price != null) return Number(p.price);
+    return 0;
+  };
   const pkgName = (p) => (p && p.name) ? p.name : (p && p.cash ? p.cash + " Cash" : "Pacote");
 
   function storeBanner(text) {
@@ -209,13 +215,21 @@
   }
   function renderStore(list) {
     const grid = $("store-grid"); if (!grid) return;
-    if (!Array.isArray(list) || list.length === 0) { storeGridMessage("A loja ainda não tem itens disponíveis."); return; }
+    // Contrato real: filtra inativos e ordena por sortOrder (preview não tem esses campos → passa direto).
+    let items = Array.isArray(list) ? list.slice() : [];
+    items = items.filter((p) => p && p.active !== false);
+    items.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+    if (items.length === 0) { storeGridMessage("A loja ainda não tem itens disponíveis."); return; }
     grid.textContent = "";
-    list.forEach((p) => {
+    items.forEach((p) => {
       const card = document.createElement("div"); card.className = "store-pkg";
-      if (p.tag) { const t = document.createElement("span"); t.className = "pkg-tag"; t.textContent = p.tag; card.append(t); }
+      if (p.tag) {
+        card.classList.add("featured");
+        const t = document.createElement("span"); t.className = "pkg-tag"; t.textContent = p.tag; card.append(t);
+      }
       const ic = document.createElement("div"); ic.className = "pkg-ic"; ic.textContent = "🪙"; card.append(ic);
       const h = document.createElement("h3"); h.textContent = pkgName(p); card.append(h);
+      if (p.description) { const d = document.createElement("div"); d.className = "pkg-desc"; d.textContent = p.description; card.append(d); }
       if (p.bonus) { const b = document.createElement("div"); b.className = "pkg-bonus"; b.textContent = "+" + p.bonus + " de bônus"; card.append(b); }
       const price = document.createElement("div"); price.className = "pkg-price"; price.textContent = BRL(pkgPrice(p)); card.append(price);
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn form-btn"; btn.textContent = "Comprar";

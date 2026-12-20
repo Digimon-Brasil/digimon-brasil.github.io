@@ -283,6 +283,7 @@ label.check input { width: auto; }
 .store-pkg .pkg-tag { position: absolute; top: 12px; right: 12px; background: linear-gradient(90deg, var(--accent), #ff9a4d); color: var(--accent-ink); font-size: .66rem; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(255,122,23,.35); }
 .store-pkg .pkg-ic { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 4px 10px rgba(33,231,247,.3)); }
 .store-pkg h3 { margin: 4px 0 0; font-size: 1.28rem; color: var(--text); }
+.store-pkg .pkg-desc { color: var(--muted); font-size: .82rem; line-height: 1.35; margin-top: 2px; }
 .store-pkg .pkg-bonus { color: var(--accent-2); font-weight: 700; font-size: .88rem; }
 .store-pkg .pkg-price { font-family: "Barlow Condensed", Inter, sans-serif; font-weight: 800; font-size: 1.85rem; color: var(--text); margin: 6px 0 12px; }
 .store-pkg .btn { width: 100%; }

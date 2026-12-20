@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/favicon-digital-brazukas.png">
   <link rel="stylesheet" href="/home.css?v=4">
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=16">
 </head>
 <body class="panel-body">
 
@@ -409,6 +409,19 @@
               <label class="full">Descrição<textarea name="description" maxlength="400" rows="2" placeholder="Ex.: 500 moedas + 50 de brinde."></textarea></label>
               <label class="check-row full"><input name="active" type="checkbox" checked> Visível na loja</label>
             </div>
+            <div class="reward-group">
+              <h4>Recompensa (entrega automática)</h4>
+              <p class="note small">O que o jogador recebe quando o pedido é <strong>pago</strong>. Deixe a moeda em “Nenhuma” se o pacote não dá cash automático — aí a entrega é manual pela ferramenta <strong>Saldo</strong>. O crédito vale no próximo login do jogador.</p>
+              <div class="form-grid">
+                <label>Moeda<select name="rewardCurrency">
+                  <option value="">Nenhuma</option>
+                  <option value="premium">Premium (P)</option>
+                  <option value="silk">Silk (S)</option>
+                </select></label>
+                <label>Quantidade (por unidade)<input name="rewardAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="Ex.: 1500"></label>
+                <label>Dias de VIP<input name="vipDays" type="number" inputmode="numeric" min="0" max="3650" step="1" value="0"></label>
+              </div>
+            </div>
             <div class="smtp-actions">
               <button type="submit" class="btn form-btn">Salvar pacote</button>
               <button type="button" id="loja-cancel" class="btn ghost-btn">Cancelar</button>
@@ -551,6 +564,7 @@
             <input id="pedidos-search" class="toolbar-input" type="search" placeholder="Buscar por jogador, item ou nº do pedido…" autocomplete="off">
             <select id="pedidos-status" class="toolbar-input toolbar-select" aria-label="Status"><option value="">Todos os status</option><option value="created">Criado</option><option value="paid">Pago</option><option value="refunded">Estornado</option><option value="failed">Falhou</option><option value="expired">Expirado</option></select>
           </div>
+          <p class="msg" id="pedidos-msg" role="status"></p>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Pedido</th><th>Jogador</th><th>Item</th><th>Valor</th><th>Gateway</th><th>Status</th><th>Data</th><th class="col-actions">Ações</th></tr></thead>
@@ -604,6 +618,6 @@
   </div>
 
   <script src="/config.js?v=3"></script>
-  <script src="/painel.js?v=26"></script>
+  <script src="/painel.js?v=27"></script>
 </body>
 </html>

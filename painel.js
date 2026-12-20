@@ -402,9 +402,47 @@
       cell(tr, o.provider || o.method, "muted-cell");
       const stTd = document.createElement("td"); stTd.append(statusBadge(o.status)); tr.append(stTd);
       cell(tr, fmtDate(o.createdAt));
-      cell(tr, "—", "muted-cell col-actions");
+      const actTd = document.createElement("td"); actTd.className = "col-actions";
+      if (o.status === "paid" && o.delivered === false) {
+        const wrap = document.createElement("div"); wrap.className = "row-actions";
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mini-btn"; b.textContent = "Reentregar";
+        b.title = "Creditar a recompensa do pacote neste pedido pago (seguro repetir — nunca credita 2x).";
+        b.addEventListener("click", () => redeliverOrder(o, b));
+        wrap.append(b); actTd.append(wrap);
+      } else { actTd.classList.add("muted-cell"); actTd.textContent = "—"; }
+      tr.append(actTd);
       tb.append(tr);
     });
+  }
+  function pedidosMsg(text, ok) { const m = $("pedidos-msg"); if (!m) return; m.textContent = text || ""; m.className = "msg " + (ok ? "ok" : "err"); }
+  // Reentrega manual de pedido pago sem entregar (falha, ou recompensa adicionada
+  // depois). Contrato (principal): POST /api/admin/orders/{id}/deliver (admin,
+  // Access, X-DMB) → 200 {delivered:true}|{already:true}; 400 no_reward; 409
+  // not_paid; 404 not_found. Idempotente — a fila nunca credita 2x.
+  async function redeliverOrder(o, btn) {
+    const sid = (o.id != null ? "#" + String(o.id).slice(0, 8) : "este pedido");
+    if (!window.confirm("Reentregar " + sid + "? Credita a recompensa do pacote ao jogador (vale no próximo login). É seguro repetir — nunca credita duas vezes.")) return;
+    pedidosMsg("");
+    btn.disabled = true; const old = btn.textContent; btn.textContent = "Reentregando…";
+    try {
+      const r = await apiFetch("/api/admin/orders/" + encodeURIComponent(o.id) + "/deliver", { method: "POST" });
+      if (r.status === 401) { pedidosMsg("Sua sessão expirou. Entre de novo.", false); return; }
+      if (r.status === 403) { pedidosMsg("Acesso restrito a administradores.", false); return; }
+      if (r.status === 404) { pedidosMsg("Pedido não encontrado (recarregue a lista).", false); return; }
+      if (r.status === 409) { pedidosMsg("Esse pedido não está pago — só dá pra entregar pedido pago.", false); return; }
+      if (r.status === 400) {
+        const b = await r.json().catch(() => ({}));
+        pedidosMsg(b.code === "no_reward" ? "Pacote sem recompensa configurada — credite manual pela ferramenta Saldo." : (b.error || "Não foi possível reentregar."), false);
+        return;
+      }
+      if (!r.ok) { pedidosMsg("Não foi possível reentregar agora.", false); return; }
+      const b = await r.json().catch(() => ({}));
+      pedidosMsg(b.already ? "Esse pedido já estava entregue." : "Recompensa entregue. Vale no próximo login do jogador.", true);
+      loadAdminOrders($("pedidos-search") ? $("pedidos-search").value : "", $("pedidos-status") ? $("pedidos-status").value : "");
+    } catch {
+      pedidosMsg("O acesso seguro caiu ou o servidor está offline. Entre de novo e tente.", false);
+    } finally { btn.disabled = false; btn.textContent = old; }
   }
 
   // ---- Financeiro: Fluxo de caixa (admin, somente leitura) --------------
@@ -817,6 +855,9 @@
       f.sortOrder.value = item.sortOrder != null ? item.sortOrder : 0;
       f.active.checked = item.active !== false;
       f.description.value = item.description || "";
+      if (f.rewardCurrency) f.rewardCurrency.value = item.rewardCurrency || "";
+      if (f.rewardAmount) f.rewardAmount.value = item.rewardAmount != null ? item.rewardAmount : "";
+      if (f.vipDays) f.vipDays.value = item.vipDays != null ? item.vipDays : 0;
     }
     setLojaMsg("", true);
     lojaForm.hidden = false;
@@ -834,6 +875,16 @@
     if (!Number.isFinite(priceCents) || priceCents <= 0) return setLojaMsg("Preço inválido. Use algo como 25,00.");
     const maxPerOrder = parseInt(f.maxPerOrder.value, 10);
     const sortOrder = parseInt(f.sortOrder.value, 10);
+    // Recompensa (entrega automática). Moeda vazia = sem recompensa (entrega manual).
+    const rewardCurrency = (f.rewardCurrency && f.rewardCurrency.value) || "";
+    const rewardAmountRaw = f.rewardAmount ? (f.rewardAmount.value || "").trim() : "";
+    const rewardAmount = rewardAmountRaw === "" ? null : parseInt(rewardAmountRaw, 10);
+    const vipDaysRaw = f.vipDays ? (f.vipDays.value || "").trim() : "";
+    const vipDays = vipDaysRaw === "" ? 0 : parseInt(vipDaysRaw, 10);
+    if (rewardCurrency && (!Number.isFinite(rewardAmount) || rewardAmount <= 0))
+      return setLojaMsg("Defina uma quantidade maior que zero para a recompensa, ou escolha moeda “Nenhuma”.");
+    if (!Number.isFinite(vipDays) || vipDays < 0 || vipDays > 3650)
+      return setLojaMsg("Dias de VIP: use um número de 0 a 3650.");
     const payload = {
       name,
       description: (f.description.value || "").trim() || null,
@@ -842,7 +893,10 @@
       priceCents,
       maxPerOrder: Number.isFinite(maxPerOrder) ? maxPerOrder : 10,
       active: !!f.active.checked,
-      sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0
+      sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
+      rewardCurrency: rewardCurrency || null,
+      rewardAmount: rewardCurrency ? rewardAmount : null,
+      vipDays: vipDays
     };
     const id = f.id.value;
     const submitBtn = lojaForm.querySelector("[type=submit]");
@@ -854,7 +908,7 @@
       });
       if (r.status === 401) { setLojaMsg("Sua sessão expirou. Entre de novo."); return; }
       if (r.status === 403) { setLojaMsg("Só administradores podem salvar."); return; }
-      if (!r.ok) { const b = await r.json().catch(() => ({})); setLojaMsg(b.error || "Não foi possível salvar o pacote."); return; }
+      if (!r.ok) { const b = await r.json().catch(() => ({})); setLojaMsg(b.code === "invalid_item" ? "Dados inválidos — confira preço e a recompensa (moeda, quantidade, dias de VIP)." : (b.error || "Não foi possível salvar o pacote.")); return; }
       lojaForm.hidden = true; setLojaMsg("", true);
       lojaActionMsg(id ? "Pacote atualizado." : "Pacote criado.", true);
       await loadAdminStore();

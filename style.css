@@ -249,6 +249,10 @@ label.check input { width: auto; }
 .data-table .col-actions { text-align: right; }
 .data-table td strong { font-weight: 700; }
 .table-state td { color: var(--muted); white-space: normal; padding: 26px 16px; text-align: center; font-style: italic; }
+.access-gate { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 10px; font-style: normal; }
+.access-gate-ic { font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 4px 12px rgba(255,122,23,.3)); }
+.access-gate-msg { margin: 0; max-width: 52ch; color: var(--muted); }
+.access-gate-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; }
 .mini-btn { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 5px 11px; font-size: .82rem; font-weight: 600; cursor: pointer; transition: .12s; }
 .mini-btn:hover { border-color: var(--accent); color: var(--accent); }

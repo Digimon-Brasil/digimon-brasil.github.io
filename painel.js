@@ -120,6 +120,58 @@
     tr.append(td); return td;
   }
 
+  // ---- Cloudflare Access gate (rotas /api/admin*) ----------------------
+  // O Access protege /api/admin* no edge. Sem sessão do Access, uma chamada
+  // cross-origin a /api/admin cai num 302 pro cloudflareaccess.com (sem CORS):
+  // o fetch REJEITA com TypeError (não dá pra ler status). Nossos 401/403 vêm
+  // como JSON (CORS ok) e são tratados normalmente — só o erro de REDE/opaco
+  // numa rota de admin aciona este gate. Enquanto o Access não estiver ligado,
+  // /api/admin responde 200/401/403 (nunca TypeError), então isto fica inerte.
+  // Contrato (sessão principal): GET /api/admin/ping, atrás só do Access (sem
+  // sessão de app), responde 200 + texto com os mesmos headers CORS do admin.
+  // Poll: TypeError = ainda barrado; 200 = liberado → re-tenta sozinho.
+  const ADMIN_PING = "/api/admin/ping";
+  let accessPollTimer = null, accessPolling = false, accessPollRetry = null;
+  function pingAccess() { return apiFetch(ADMIN_PING).then((r) => r.ok, () => false); }
+  function stopAccessPoll() { accessPolling = false; if (accessPollTimer) { clearTimeout(accessPollTimer); accessPollTimer = null; } }
+  function startAccessPoll(retryFn) {
+    accessPollRetry = retryFn || accessPollRetry;
+    if (accessPolling) return;
+    accessPolling = true;
+    let tries = 0;
+    const tick = async () => {
+      tries++;
+      const ok = await pingAccess();
+      if (ok) { stopAccessPoll(); const fn = accessPollRetry; accessPollRetry = null; if (fn) fn(); return; }
+      if (tries >= 40) { stopAccessPoll(); return; } // ~2 min a 3s
+      accessPollTimer = setTimeout(tick, 3000);
+    };
+    accessPollTimer = setTimeout(tick, 3000);
+  }
+  // Renderiza o convite de login do Access dentro da tabela da aba admin ativa.
+  function accessGateState(tbodyId, stateId, cols, retryFn) {
+    const tb = $(tbodyId); if (!tb) return;
+    tb.textContent = "";
+    const tr = document.createElement("tr"); tr.className = "table-state";
+    const td = document.createElement("td"); td.colSpan = cols; td.id = stateId;
+    const box = document.createElement("div"); box.className = "access-gate";
+    const ic = document.createElement("div"); ic.className = "access-gate-ic"; ic.textContent = "🔒";
+    const msg = document.createElement("p"); msg.className = "access-gate-msg";
+    msg.textContent = "Esta área exige o acesso seguro de administrador. Entre para liberar — pode ser necessário 1x por dia. (Se você já entrou e continua aqui, a API pode estar fora do ar.)";
+    const actions = document.createElement("div"); actions.className = "access-gate-actions";
+    const enter = document.createElement("button"); enter.type = "button"; enter.className = "btn form-btn"; enter.textContent = "🔒 Entrar no acesso seguro";
+    const retry = document.createElement("button"); retry.type = "button"; retry.className = "btn ghost-btn"; retry.textContent = "Já entrei, tentar de novo";
+    enter.addEventListener("click", () => {
+      try { window.open(api + ADMIN_PING, "_blank", "noopener"); } catch { /* popup bloqueado */ }
+      enter.textContent = "Aguardando o login…"; enter.disabled = true;
+      startAccessPoll(retryFn);
+    });
+    retry.addEventListener("click", () => { stopAccessPoll(); retryFn(); });
+    actions.append(enter, retry);
+    box.append(ic, msg, actions);
+    td.append(box); tr.append(td); tb.append(tr);
+  }
+
   async function loadAdminAccounts(q) {
     if (accountsLoading) return;
     accountsLoading = true; accountsLoaded = true;
@@ -148,7 +200,7 @@
         cell(tr, "—", "muted-cell col-actions");
         tb.append(tr);
       });
-    } catch { tableState("contas-tbody", "contas-state", 7, "Sem conexão com o servidor."); }
+    } catch { accessGateState("contas-tbody", "contas-state", 7, () => loadAdminAccounts(q)); }
     finally { accountsLoading = false; }
   }
 
@@ -174,7 +226,7 @@
         cell(tr, "—", "muted-cell col-actions");
         tb.append(tr);
       });
-    } catch { tableState("chars-tbody", "chars-state", 6, "Sem conexão com o servidor."); }
+    } catch { accessGateState("chars-tbody", "chars-state", 6, () => loadAdminCharacters(q)); }
     finally { charsAdminLoading = false; }
   }
 

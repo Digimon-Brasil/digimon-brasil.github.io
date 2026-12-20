@@ -43,6 +43,7 @@
     if (name === "contas" && !accountsLoaded) loadAdminAccounts("");
     if (name === "chars-admin" && !charsAdminLoaded) loadAdminCharacters("");
     if (name === "loja" && !storeAdminLoaded) loadAdminStore();
+    if ((name === "config" || name === "downloads") && !websiteSettingsLoaded) loadWebsiteSettings();
   }
 
   // ---- Meus personagens (GET /api/me/characters) ----
@@ -897,6 +898,30 @@
   }
 
   // ---- Admin tools (Website > Configurações, API) ----
+  // Prefill dos forms de ajustes a partir do servidor. Enquanto o endpoint
+  // /api/admin/settings não existir (404) ou sem sessão do Access (401/403/
+  // TypeError), mantém os valores do config.js; o Salvar é que revela o gate.
+  let websiteSettingsLoaded = false;
+  function applySettingsToForm(form, s) {
+    if (!form || !s) return;
+    Array.from(form.elements).forEach((el) => {
+      if (!el.name || !(el.name in s)) return;
+      if (el.type === "checkbox") el.checked = !!s[el.name];
+      else if (s[el.name] != null) el.value = s[el.name];
+    });
+  }
+  async function loadWebsiteSettings() {
+    try {
+      const r = await apiFetch("/api/admin/settings");
+      if (!r.ok) return; // mantém config.js; o Salvar mostra o estado real
+      const s = await r.json().catch(() => null);
+      if (!s) return;
+      websiteSettingsLoaded = true;
+      applySettingsToForm($("config-form"), s);
+      applySettingsToForm($("downloads-form"), s);
+    } catch { /* gate/offline: mantém os valores do config.js */ }
+  }
+
   let adminToolsReady = false;
   function initAdminTools() {
     if (adminToolsReady) return;
@@ -905,33 +930,13 @@
     // Prefill the settings form with the current config.js values.
     const cfgForm = $("config-form");
     if (cfgForm) {
+      // Prefill imediato com o config.js (bootstrap); loadWebsiteSettings
+      // sobrescreve com os valores do servidor quando o endpoint existir.
       ["DISCORD_URL", "DOWNLOAD_URL", "API_URL", "ADMIN_PANEL_URL"].forEach((k) => {
         const f = cfgForm.elements[k];
         if (f && cfg[k]) f.value = cfg[k];
       });
-      const cfgMsg = $("config-msg");
-      cfgForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const payload = Object.fromEntries(new FormData(cfgForm));
-        payload.MAINTENANCE = cfgForm.elements.MAINTENANCE.checked;
-        cfgMsg.textContent = "Salvando…"; cfgMsg.className = "msg ok";
-        try {
-          const r = await apiFetch("/api/admin/settings", {
-            method: "PUT",
-            body: JSON.stringify(payload)
-          });
-          if (r.status === 404 || r.status === 501) {
-            cfgMsg.textContent = "Salvar ainda indisponível (falta o endpoint /api/admin/settings).";
-            cfgMsg.className = "msg err";
-          } else if (r.ok) {
-            cfgMsg.textContent = "Configurações salvas."; cfgMsg.className = "msg ok";
-          } else {
-            cfgMsg.textContent = "Não foi possível salvar."; cfgMsg.className = "msg err";
-          }
-        } catch {
-          cfgMsg.textContent = "Sem conexão com o servidor."; cfgMsg.className = "msg err";
-        }
-      });
+      bindSettingsForm("config-form", "config-msg", "/api/admin/settings", "Configurações salvas.");
     }
 
     // API tab
@@ -950,8 +955,9 @@
       });
     }
 
-    // Generic admin settings form: PUT to an endpoint, degrade if it doesn't exist yet.
-    function bindSettingsForm(formId, msgId, endpoint) {
+    // Form genérico de ajustes: PUT para um endpoint, degrada se ainda não
+    // existir. Trata o gate do Access igual às abas de admin (401/403/TypeError).
+    function bindSettingsForm(formId, msgId, endpoint, okMsg) {
       const f = $(formId); if (!f) return;
       const m = $(msgId);
       f.addEventListener("submit", async (e) => {
@@ -965,20 +971,22 @@
             method: "PUT",
             body: JSON.stringify(payload)
           });
-          if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint " + endpoint + ")."; m.className = "msg err"; }
-          else if (r.ok) { m.textContent = "Salvo."; m.className = "msg ok"; }
-          else { m.textContent = "Não foi possível salvar."; m.className = "msg err"; }
-        } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+          if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo para salvar."; m.className = "msg err"; return; }
+          if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin) para salvar."; m.className = "msg err"; return; }
+          if (r.status === 404 || r.status === 501) { m.textContent = "Salvar ainda indisponível (falta o endpoint " + endpoint + ")."; m.className = "msg err"; return; }
+          if (!r.ok) { const b = await r.json().catch(() => ({})); m.textContent = b.error || "Não foi possível salvar."; m.className = "msg err"; return; }
+          m.textContent = okMsg || "Salvo."; m.className = "msg ok";
+        } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente salvar."; m.className = "msg err"; }
       });
     }
 
     // Downloads: prefill client URL from config.js; save via settings endpoint.
     const dlForm = $("downloads-form");
     if (dlForm && cfg.DOWNLOAD_URL && dlForm.elements.DOWNLOAD_URL) dlForm.elements.DOWNLOAD_URL.value = cfg.DOWNLOAD_URL;
-    bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings");
+    bindSettingsForm("downloads-form", "downloads-msg", "/api/admin/settings", "Downloads salvos.");
 
     // SMTP: no secret is prefilled. Save and test go to the server only.
-    bindSettingsForm("smtp-form", "smtp-msg", "/api/admin/smtp");
+    bindSettingsForm("smtp-form", "smtp-msg", "/api/admin/smtp", "SMTP salvo.");
     const smtpTest = $("smtp-test");
     if (smtpTest) {
       smtpTest.addEventListener("click", async () => {
@@ -991,10 +999,12 @@
             method: "POST",
             body: JSON.stringify(payload)
           });
-          if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
+          if (r.status === 401) { m.textContent = "Sua sessão expirou. Entre de novo."; m.className = "msg err"; }
+          else if (r.status === 403) { m.textContent = "Acesso restrito: entre no acesso seguro (admin)."; m.className = "msg err"; }
+          else if (r.status === 404 || r.status === 501) { m.textContent = "Teste indisponível (falta o endpoint /api/admin/smtp/test)."; m.className = "msg err"; }
           else if (r.ok) { m.textContent = "E-mail de teste enviado. Confira a caixa de entrada."; m.className = "msg ok"; }
           else { m.textContent = "Falha ao enviar o teste. Confira os dados."; m.className = "msg err"; }
-        } catch { m.textContent = "Sem conexão com o servidor."; m.className = "msg err"; }
+        } catch { m.textContent = "O acesso seguro caiu ou o servidor está offline. Entre de novo e tente."; m.className = "msg err"; }
       });
     }
   }

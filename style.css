@@ -188,6 +188,17 @@ code { background: var(--surface-deep); border: 1px solid var(--border-soft); bo
 .char-card.is-empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 36px 16px; border-style: dashed; }
 .char-card.is-empty .empty-ic { display: block; font-size: 2rem; margin-bottom: 8px; opacity: .8; }
 .char-card.is-empty p { margin: 0; }
+.char-card.clickable { cursor: pointer; transition: border-color .12s ease, transform .08s ease; }
+.char-card.clickable:hover,
+.char-card.clickable:focus-visible { border-color: var(--cyan); transform: translateY(-2px); outline: none; }
+.char-card .card-more { display: inline-block; margin-top: 10px; color: var(--cyan); font-size: .82rem; font-weight: 600; }
+
+/* Detalhe do personagem */
+.char-detail { display: grid; gap: 18px; }
+.char-detail > .btn.ghost-btn { justify-self: start; }
+.detail-head { display: flex; align-items: center; gap: 16px; }
+.detail-avatar { width: 64px; height: 64px; border-radius: 14px; background: var(--surface-deep) center / cover no-repeat; border: 1px solid var(--border-soft); flex: 0 0 auto; }
+.detail-head h3 { margin: 0; font-size: 1.3rem; color: var(--text); }
 
 /* Admin tables */
 .admin-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 16px; }

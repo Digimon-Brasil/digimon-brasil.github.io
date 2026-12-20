@@ -60,13 +60,15 @@
   function renderMyCharacters(list) {
     const grid = $("chars-grid");
     if (!grid) return;
+    closeCharDetail();
     if (!Array.isArray(list) || list.length === 0) {
       charGridMessage("Você ainda não tem personagens nesta conta."); return;
     }
     grid.textContent = "";
     list.forEach((c) => {
       const card = document.createElement("div");
-      card.className = "char-card";
+      card.className = "char-card clickable";
+      card.tabIndex = 0; card.setAttribute("role", "button");
       const h = document.createElement("h3");
       h.textContent = c && c.name ? c.name : "—";
       const meta = document.createElement("div");
@@ -82,8 +84,63 @@
         s.textContent = sub.join(" · ");
         card.append(s);
       }
+      const more = document.createElement("span"); more.className = "card-more"; more.textContent = "Ver detalhes →";
+      card.append(more);
+      const open = () => openCharDetail(c);
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       grid.append(card);
     });
+  }
+
+  // Detalhe do personagem: mostra tudo que o servidor já expõe; inventário e
+  // detalhes do Digimon entram quando houver endpoint de detalhe (proposto).
+  function closeCharDetail() {
+    const d = $("char-detail"), g = $("chars-grid");
+    if (d) { d.hidden = true; d.textContent = ""; }
+    if (g) g.hidden = false;
+  }
+  function detailRow(label, value) {
+    const div = document.createElement("div");
+    const s = document.createElement("span"); s.textContent = label;
+    const b = document.createElement("strong"); b.textContent = (value == null || value === "") ? "—" : value;
+    div.append(s, b); return div;
+  }
+  function openCharDetail(c) {
+    const d = $("char-detail"), g = $("chars-grid");
+    if (!d) return;
+    if (g) g.hidden = true;
+    d.hidden = false; d.textContent = "";
+
+    const back = document.createElement("button");
+    back.type = "button"; back.className = "btn ghost-btn"; back.textContent = "← Voltar aos personagens";
+    back.addEventListener("click", closeCharDetail);
+
+    const head = document.createElement("div"); head.className = "detail-head";
+    const av = document.createElement("span"); av.className = "detail-avatar";
+    av.style.backgroundImage = "url('" + srcForKey(currentKey(currentAccountName)) + "')";
+    const htext = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = c && c.name ? c.name : "—";
+    const sub = document.createElement("p"); sub.className = "muted"; sub.style.margin = "2px 0 0";
+    sub.textContent = "Nível " + (c && c.level != null ? c.level : "—") + (c && c.server ? " · " + c.server : "") + (c && c.tamerClass ? " · " + c.tamerClass : "");
+    htext.append(h, sub); head.append(av, htext);
+
+    const info = document.createElement("div"); info.className = "info-grid";
+    info.append(
+      detailRow("Nível", c && c.level != null ? c.level : null),
+      detailRow("Servidor", c && c.server),
+      detailRow("Classe de Tamer", c && c.tamerClass),
+      detailRow("Digimon parceiro", c && c.digimonName)
+    );
+
+    const inv = document.createElement("div"); inv.className = "panel-card";
+    const ih = document.createElement("h3"); ih.textContent = "Inventário e Digimon";
+    const ip = document.createElement("p"); ip.className = "muted"; ip.style.margin = "8px 0 0";
+    ip.textContent = "O inventário e os detalhes do Digimon parceiro (estágio, atributo, nível) aparecem aqui assim que o servidor expuser esses dados do personagem.";
+    inv.append(ih, ip);
+
+    d.append(back, head, info, inv);
+    d.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   // Resumo dos personagens no card da Visão geral (contagem + primeiro da lista).
   function updateCharDash(list) {
@@ -118,12 +175,13 @@
     const pb = document.createElement("strong"); pb.textContent = (c && c.digimonName) ? c.digimonName : "—";
     prt.append(ps, pb);
     const go = document.createElement("button"); go.type = "button"; go.className = "btn ghost-btn char-go"; go.textContent = "Ver personagem";
-    go.addEventListener("click", () => selectTab("personagens"));
+    go.addEventListener("click", () => { pendingCharDetail = c; selectTab("personagens"); });
     row.append(thumb, id, lvl, prt, go);
     box.append(row);
   }
 
   let charsLoading = false;
+  let pendingCharDetail = null;
   async function loadMyCharacters() {
     if (charsLoading) return;
     charsLoading = true;
@@ -135,6 +193,11 @@
       const list = await r.json();
       renderMyCharacters(list);
       updateCharDash(list);
+      if (pendingCharDetail) {
+        const pc = pendingCharDetail; pendingCharDetail = null;
+        const match = Array.isArray(list) && pc && pc.name ? list.find((x) => x && x.name === pc.name) : null;
+        openCharDetail(match || pc);
+      }
     } catch {
       charGridMessage("Sem conexão com o servidor.");
     } finally {
